@@ -1,4 +1,5 @@
 import os
+import time
 import threading
 import httpx
 from pathlib import Path
@@ -116,6 +117,10 @@ def health():
             "faiss": Path("/tmp/religious-ai-data/hinduism/faiss_index.bin"),
             "db":    Path("/tmp/religious-ai-data/hinduism/chunks.db"),
         },
+        "islam": {
+            "faiss": Path("/tmp/religious-ai-data/islam/faiss_index-en-si-ta.bin"),
+            "db":    Path("/tmp/religious-ai-data/islam/chunks-en-si-ta.db"),
+        },
     }.items():
         files_info[religion] = {
             "faiss_index": {
@@ -144,7 +149,7 @@ def ask_question(request: QuestionRequest):
     if not _ready:
         raise HTTPException(status_code=503, detail="Server is still loading data. Please retry in a moment.")
 
-    supported = ["Buddhism", "Christianity", "Hinduism"]
+    supported = ["Buddhism", "Christianity", "Hinduism", "Islam"]
     if request.religion not in supported:
         raise HTTPException(status_code=400, detail=f"Unsupported religion: {request.religion}. Supported: {supported}")
 
@@ -156,11 +161,24 @@ def ask_question(request: QuestionRequest):
     # _lazy_load evicts any currently-loaded religion before loading the new one
     _lazy_load(request.religion)
 
+    print(f"\n{'─'*60}")
+    print(f"[ASK] religion={request.religion} | lang={request.language}")
+    print(f"[ASK] question={request.question[:80]!r}")
+
+    t0 = time.time()
     result = answer_question(
         question=request.question,
         religion=request.religion,
         language=language,
     )
+    elapsed_ms = int((time.time() - t0) * 1000)
+
+    flagged  = result.get("flagged", False)
+    low_conf = result.get("low_confidence", False)
+    sources  = result.get("sources", [])
+    status   = "FLAGGED" if flagged else ("LOW-CONF" if low_conf else "OK")
+    print(f"[ASK] → {status} | {elapsed_ms}ms | sources={len(sources)}")
+    print(f"[ASK] answer={result['answer'][:100]!r}")
 
     return {
         "answer":             result["answer"],
@@ -207,7 +225,7 @@ def _prepare_religion_bg(religion: str):
 @app.post("/prepare/{religion}")
 def prepare_religion(religion: str):
     """Trigger background download + index load for a religion."""
-    supported = ["Buddhism", "Christianity", "Hinduism"]
+    supported = ["Buddhism", "Christianity", "Hinduism", "Islam"]
     if religion not in supported:
         raise HTTPException(status_code=400, detail=f"Unsupported religion: {religion}")
 
@@ -224,7 +242,7 @@ def prepare_religion(religion: str):
 @app.get("/status/{religion}")
 def religion_status(religion: str):
     """Poll the load status of a specific religion."""
-    supported = ["Buddhism", "Christianity", "Hinduism"]
+    supported = ["Buddhism", "Christianity", "Hinduism", "Islam"]
     if religion not in supported:
         raise HTTPException(status_code=400, detail=f"Unsupported religion: {religion}")
 

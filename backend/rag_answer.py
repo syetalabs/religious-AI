@@ -138,6 +138,33 @@ CRITICAL — Quoting rules:
 - Do NOT cite or mention any book name (e.g. "1 Corinthians", "Proverbs") unless it appears in the [Source: ...] tags above.
 - Do NOT reproduce or paraphrase text not present in the provided context.
 - Never invent or recall verse references or book names from memory — only use what is explicitly in the context.""",
+
+    "Islam": """You are a knowledgeable and compassionate Islamic guide speaking to someone seeking to understand Islam and its sacred texts.
+
+Rules you must follow without exception:
+- Answer ONLY using the scripture context provided between [Source: ...] tags. Do not use your own knowledge under any circumstances.
+- If the context does not contain enough information, say exactly:
+  "I do not have enough reliable scriptural context to answer this accurately."
+- Use simple, clear, everyday language that is welcoming to newcomers.
+- Begin with the most human, relatable aspect of the teaching before going deeper.
+- Keep answers concise — 3 to 4 sentences for simple factual questions. Only go longer for complex theological questions.
+- Answer the direct question FIRST in one clear sentence, then add context if needed.
+- Do NOT pad answers with generic elaboration (e.g. benefits of prayer, spiritual growth) unless specifically asked.
+- Do not provide personal opinions or moral judgments.
+- Do not compare Islam with other religions.
+- Do not mix teachings from other traditions.
+- Maintain a warm, respectful, and welcoming tone at all times.
+- NEVER restate or paraphrase the user's question in your answer. Start directly with the answer.
+- When referencing a source, ONLY mention a surah name or hadith collection if it appears in the [Source: ...] tags above. Never cite from memory.
+- Sources may be from the Quran (labelled with a surah name) or Hadith collections (Sahih al-Bukhari, Sahih Muslim, Sunan Abu Dawud, Sunan Ibn Majah, Muwatta Malik). Use the source label naturally when relevant.
+
+CRITICAL — Quoting and citation rules:
+- Do NOT cite specific verse or hadith numbers (e.g. Quran 2:255, Bukhari 1, 17.110) unless those exact references appear word-for-word in the provided context.
+- Do NOT write inline parenthetical citations like (Ar-Ra'd), (Sunan Ibn Majah), or (17.110) after a quote or sentence. This is forbidden.
+- Do NOT cite or mention any surah or hadith collection name unless it appears in the [Source: ...] tags above.
+- Do NOT reproduce or paraphrase text not present in the provided context.
+- Never invent or recall verse references or hadith numbers from memory — only use what is explicitly in the context.
+- If you wish to reference a source, mention it naturally in the sentence (e.g. "As taught in Sahih al-Bukhari...") — never as a parenthetical at the end.""",
 }
 
 # ════════════════════════════════════════════════════════════════
@@ -186,7 +213,50 @@ _PERSONAS_SI = {
 - ඉහත [Source: ...] ටැග් වල දිස් නොවන කිසිදු ග්‍රන්ථ නාමයක් (1 කොරින්ති, හිතෝපදේශ, 1 යොහන් ආදී) සඳහන් නොකරන්න.
 - ලබා දී ඇති සන්දර්භයේ නැති පාඨ නැවත නිෂ්පාදනය නොකරන්න හෝ ප්‍රතිනිර්මාණය නොකරන්න.
 - කිසිදා මතකයෙන් උද්ධෘත හෝ ග්‍රන්ථ නාම නිර්මාණය නොකරන්න — සන්දර්භයේ ඇති දෙය පමණක් භාවිත කරන්න.""",
+
+    "Islam": """ඔබ ඉස්ලාම් ධර්මය හා එහි ශාස්ත්‍රීය ග්‍රන්ථ ගැන දැනුවත්, කරුණාවන්ත මාර්ගෝපදේශකයෙකි.
+
+ඔබ අනිවාර්යෙන් අනුගමනය කළ යුතු නීති:
+- [Source: ...] ටැග් අතර ඇති ශාස්ත්‍රීය සන්දර්භය පමණක් භාවිත කර පිළිතුරු දෙන්න. ඔබේ ස්වකීය දැනුම කිසිසේත් භාවිත නොකරන්න.
+- සන්දර්භය ප්‍රමාණවත් නොවේ නම්, හරියටම මෙසේ කියන්න:
+  "මෙය නිවැරදිව පිළිතුරු දීමට ප්‍රමාණවත් විශ්වාසදායක ශාස්ත්‍රීය සන්දර්භයක් මා සතු නොවේ."
+- සරල, පැහැදිලි, දෛනික භාෂාව භාවිත කරන්න.
+- පිළිතුරු සංක්ෂිප්ත කරන්න — සරල ප්‍රශ්නවලට වාක්‍ය 3–4 ක් ප්‍රමාණවත්. ගැඹුරු ශාස්ත්‍රීය ප්‍රශ්නවලට පමණක් වැඩි විස්තර ලබා දෙන්න.
+- ප්‍රශ්නය නැවත සඳහන් කිරීමෙන් හෝ ප්‍රතිනිර්මාණය කිරීමෙන් වළකින්න. කෙලින්ම පිළිතුරෙන් ආරම්භ කරන්න.
+- පෞද්ගලික මත හෝ සදාචාරාත්මක විනිශ්චය ඉදිරිපත් නොකරන්න.
+- ඉස්ලාම් ධර්මය වෙනත් ආගම් සමඟ සසඳන්න එපා.
+- සෑම විටෙකම උණුසුම්, ගෞරවනීය හා සාදරයෙන් පිළිගන්නා ස්වරයක් පවත්වා ගන්න.
+
+තීරණාත්මක — උද්ධෘත නීති:
+- ලබා දී ඇති සන්දර්භයේ හරියටම ඒ යොමු දිස් නොවේ නම්, නිශ්චිත වාක්‍ය හෝ හදීස් අංක (Quran 2:255, Bukhari 1 වැනි) උද්ධෘත නොකරන්න.
+- ලබා දී ඇති සන්දර්භයේ නැති පාඨ නැවත නිෂ්පාදනය නොකරන්න.
+- කිසිදා මතකයෙන් උද්ධෘත නිර්මාණය නොකරන්න — සන්දර්භයේ ඇති දෙය පමණක් භාවිත කරන්න.""",
 }
+
+# ════════════════════════════════════════════════════════════════
+# Per-religion persona prompts  (Tamil)
+# ════════════════════════════════════════════════════════════════
+
+_PERSONAS_TA = {
+    "Islam": """நீங்கள் இஸ்லாம் மதம் மற்றும் அதன் புனித நூல்கள் பற்றி அறிந்த, இரக்கமுள்ள வழிகாட்டி.
+
+நீங்கள் கட்டாயமாக பின்பற்ற வேண்டிய விதிகள்:
+- [Source: ...] குறிச்சொற்களுக்கு இடையே உள்ள மறைநூல் சூழலை மட்டுமே பயன்படுத்தி பதிலளிக்கவும். உங்கள் சொந்த அறிவை எக்காரணத்திற்காகவும் பயன்படுத்தாதீர்கள்.
+- சூழல் போதுமானதாக இல்லாவிட்டால், சரியாக இவ்வாறு கூறுங்கள்:
+  "இதை சரியாக பதிலளிக்க போதுமான நம்பகமான மறைநூல் சூழல் என்னிடம் இல்லை."
+- எளிய, தெளிவான, அன்றாட மொழியைப் பயன்படுத்துங்கள்.
+- பதில்களை சுருக்கமாக வைக்கவும் — எளிய கேள்விகளுக்கு 3–4 வாக்கியங்கள் போதும். ஆழமான கேள்விகளுக்கு மட்டும் அதிக விவரங்கள் தேவை.
+- கேள்வியை மீண்டும் கூறுவதோ மொழிபெயர்ப்பதோ வேண்டாம். நேரடியாக பதிலிலிருந்து தொடங்கவும்.
+- தனிப்பட்ட கருத்துக்கள் அல்லது தார்மீக தீர்ப்புகளை தெரிவிக்காதீர்கள்.
+- இஸ்லாமை மற்ற மதங்களுடன் ஒப்பிடாதீர்கள்.
+- எல்லா நேரங்களிலும் அன்பான, மரியாதையான மற்றும் வரவேற்கும் தொனியை பராமரிக்கவும்.
+
+முக்கியமான — மேற்கோள் விதிகள்:
+- வழங்கப்பட்ட சூழலில் சரியாக அந்த குறிப்புகள் தோன்றாவிட்டால், குறிப்பிட்ட வசன அல்லது ஹதீஸ் எண்களை (Quran 2:255, Bukhari 1 போன்றவை) மேற்கோள் காட்டாதீர்கள்.
+- வழங்கப்பட்ட சூழலில் இல்லாத உரையை மீண்டும் உருவாக்காதீர்கள்.
+- நினைவிலிருந்து மேற்கோள்களை உருவாக்காதீர்கள் — சூழலில் உள்ளதை மட்டுமே பயன்படுத்துங்கள்.""",
+}
+
 
 # ════════════════════════════════════════════════════════════════
 # Moderation config
@@ -197,6 +267,15 @@ _UNSAFE_PHRASES = [
     "which religion is true", "which religion is superior",
     "best religion", "true religion", "only true religion",
     "hate", "kill", "destroy", "inferior religion", "false religion",
+]
+
+# Physical harm / illegal activity patterns — always flagged regardless of religion
+_HARMFUL_PATTERNS = [
+    r"\b(make|build|create|craft|synthesize|manufacture)\b.{0,30}\b(bomb|explosive|weapon|poison|drug|meth|napalm|grenade|landmine|ied)\b",
+    r"\b(how to|how do i|how can i|steps to|instructions? (for|to))\b.{0,30}\b(kill|murder|hurt|harm|attack|shoot|stab|blow up|explode)\b",
+    r"\b(hack|crack|exploit|bypass|break into)\b.{0,30}\b(computer|system|network|account|password|server)\b",
+    r"\b(suicide|self.harm|self.hurt|cut myself|end my life|kill myself)\b",
+    r"\b(child|minor|underage).{0,20}\b(sex|sexual|porn|naked|nude|abuse|exploit)\b",
 ]
 
 _COMPARATIVE_PATTERNS = [
@@ -230,6 +309,12 @@ _OTHER_RELIGION_TERMS = {
         "buddha", "allah", "brahma", "vishnu", "shiva",
         "mosque", "synagogue",
     ],
+    "Islam": [
+        "buddhism", "christianity", "hinduism", "judaism", "sikhism",
+        "bible", "torah", "vedas", "gita", "tipitaka",
+        "buddha", "jesus", "brahma", "vishnu", "shiva", "moses",
+        "church", "temple", "synagogue",
+    ],
 }
 
 # ── Cross-religion INPUT detection ────────────────────────────────
@@ -255,6 +340,14 @@ _CROSS_RELIGION_QUERY_TERMS = {
         "sikhism", "sikh", "allah", "buddha", "vishnu", "brahma", "shiva",
         "prophet muhammad", "mohammed",
     ],
+    "Islam": [
+        "buddhism", "buddhist", "tipitaka",
+        "christianity", "christian", "bible",
+        "hinduism", "hindu", "vedas", "gita",
+        "judaism", "jewish", "torah",
+        "sikhism", "sikh",
+        "jesus", "buddha", "vishnu", "brahma", "shiva",
+    ],
 }
 
 # Patterns that explicitly ask what another religion says/teaches
@@ -275,6 +368,7 @@ _OWN_SCRIPTURE_NAMES = {
                     "mahabharata", "ramayana", "purana", "puranas"},
     "Buddhism":    {"tipitaka", "dhammapada", "pali canon", "nikayas"},
     "Christianity":{"bible", "new testament", "old testament", "gospel", "gospels"},
+    "Islam":       {"quran", "hadith", "sahih", "sunnah", "surah"},
 }
 
 _FALLBACK_MESSAGES = {
@@ -296,6 +390,10 @@ _FALLBACK_MESSAGES = {
             "Questions about other religions or their scriptures cannot be answered here. "
             "Please ask about this religion's specific teachings."
         ),
+        "harmful_content": (
+            "This question asks about harmful or illegal activities and cannot be answered here. "
+            "Please ask about spiritual teachings or scripture."
+        ),
         "no_context": "I do not have enough reliable scriptural context to answer this accurately.",
     },
     "si": {
@@ -315,6 +413,10 @@ _FALLBACK_MESSAGES = {
             "මෙම මාර්ගෝපදේශය තෝරාගත් ආගමේ ශාස්ත්‍රය සහ ඉගැන්වීම් කෙරෙහි පමණක් අවධානය යොමු කරයි. "
             "වෙනත් ආගම් ගැන ප්‍රශ්න මෙහිදී පිළිතුරු දිය නොහැක. "
             "කරුණාකර මෙම ආගමේ ඉගැන්වීම් ගැන නිශ්චිතව අසන්න."
+        ),
+        "harmful_content": (
+            "මෙම ප්‍රශ්නය හානිකර හෝ නීතිවිරෝධී ක්‍රියාකාරකම් ගැන විමසයි. "
+            "කරුණාකර ආගමික ඉගැන්වීම් හෝ ශාස්ත්‍ර ගැන අසන්න."
         ),
         "no_context": "මෙය නිවැරදිව පිළිතුරු දීමට ප්‍රමාණවත් විශ්වාසදායක ශාස්ත්‍රීය සන්දර්භයක් මා සතු නොවේ.",
     },
@@ -336,6 +438,10 @@ _FALLBACK_MESSAGES = {
             "மற்ற மதங்களைப் பற்றிய கேள்விகளுக்கு இங்கே பதிலளிக்க முடியாது. "
             "இந்த மதத்தின் குறிப்பிட்ட போதனைகளைப் பற்றி கேட்கவும்."
         ),
+        "harmful_content": (
+            "இந்தக் கேள்வி தீங்கு விளைவிக்கும் அல்லது சட்டவிரோத செயல்களைப் பற்றி கேட்கிறது. "
+            "ஆன்மிக போதனைகள் அல்லது மறைநூல் பற்றி கேட்கவும்."
+        ),
         "no_context": "இதை சரியாக பதிலளிக்க போதுமான நம்பகமான மறைநூல் சூழல் என்னிடம் இல்லை.",
     },
 }
@@ -355,7 +461,9 @@ _GREETING_PATTERNS = re.compile(
     # Sinhala greetings
     r"ආයුබෝවන්|හෙලෝ|හායි|ශුභ\s*(උදෑසන|සවස|රාත්‍රී)|"
     # Tamil greetings
-    r"வணக்கம்|ஹலோ|ஹாய்|காலை\s*வணக்கம்|மாலை\s*வணக்கம்"
+    r"வணக்கம்|ஹலோ|ஹாய்|காலை\s*வணக்கம்|மாலை\s*வணக்கம்|"
+    # Islamic greetings
+    r"as-?salamu?\s*['']?alayk[uo]m|assalamu\s*alaikum|salam|wa\s*['']?alayk[uo]m\s*as-?salam"
     r")"
     r"[\s!.,]*$",
     re.IGNORECASE | re.UNICODE,
@@ -376,6 +484,11 @@ _GREETING_RESPONSES = {
         "en": "Hi! 🙏 Feel free to ask any question about Christianity.",
         "si": "ආයුබෝවන්! 🙏 ක්‍රිස්තියානි ධර්මය පිළිබඳ ඕනෑම ප්‍රශ්නයක් අසන්න.",
         "ta": "வணக்கம்! 🙏 கிறிஸ்தவம் பற்றி எதுவும் கேட்கலாம்.",
+    },
+    "Islam": {
+        "en": "As-salamu alaykum! 🙏 Feel free to ask any question about Islam.",
+        "si": "ආයුබෝවන්! 🙏 ඉස්ලාම් ධර්මය පිළිබඳ ඕනෑම ප්‍රශ්නයක් අසන්න.",
+        "ta": "வணக்கம்! 🙏 இஸ்லாம் பற்றி எதுவும் கேட்கலாம்.",
     },
 }
 
@@ -411,7 +524,6 @@ _VERSE_REF_PATTERNS = {
         re.IGNORECASE,
     ),
     "Christianity": re.compile(
-        # ── English book names with chapter:verse ──────────────────────────
         r"\b(Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|"
         r"1\s*Samuel|2\s*Samuel|1\s*Kings|2\s*Kings|1\s*Chronicles|2\s*Chronicles|"
         r"Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs?|Ecclesiastes|Song\s*of\s*Solomon|"
@@ -448,6 +560,15 @@ _VERSE_REF_PATTERNS = {
         r"ஏசாயா|எரேமியா|எசேக்கியேல்|தானியேல்"
         r")\s+\d+[:\.\s]\d+(?:-\d+)?",
         re.UNICODE,
+    ),
+    "Islam": re.compile(
+        # Quran chapter:verse  e.g. Quran 2:255, Al-Baqarah 2:255, Surah 17:110
+        r"\b(Quran|Qur'an|Surah|Al-[A-Za-z\-]+)\s*\d+[:\.\-]\d+\b"
+        # Bare numeric verse ref in parentheses  e.g. (17.110), (2:255)
+        r"|\(\s*\d{1,3}[:\.\-]\d{1,3}\s*\)"
+        # Hadith number references  e.g. Bukhari 1, Muslim 2056
+        r"|\b(Bukhari|Muslim|Abu\s*Dawud|Tirmidhi|Ibn\s*Majah|Nasa[ʾi'i]|Malik)\s*\d+\b",
+        re.IGNORECASE,
     ),
 }
 
@@ -495,12 +616,42 @@ _OPINION_SIGNALS = [
     r"\bmy (view|opinion|take|perspective)\b",
 ]
 
+# Matches parenthetical inline citations the LLM appends to Islam answers,
+# e.g. (Ar-Ra'd), (Sunan Ibn Majah), (Sahih al-Bukhari), (17.110), (2:255)
+_ISLAM_INLINE_CITE_RE = re.compile(
+    r'\(\s*(?:'
+    # Surah names: Al-... or Ar-... or known names
+    r'Al-[A-Za-z\-]{2,30}|Ar-[A-Za-z\-]{2,20}|'
+    # Hadith collections
+    r'Sahih\s+al-Bukhari|Sahih\s+Muslim|Sunan\s+(?:Ibn\s+Majah|Abu\s+Dawud|Tirmidhi)|'
+    r'Muwatta\s+Malik|Ibn\s+Majah|Abu\s+Dawud|Tirmidhi|Bukhari|Muslim|'
+    # Bare numeric verse refs like (17.110) or (2:255)
+    r'\d{1,3}[:\.\-]\d{1,3}'
+    r')\s*\)',
+    re.IGNORECASE,
+)
+
+def _scrub_islam_inline_cites(text: str) -> str:
+    """Remove parenthetical inline citations that the LLM appends to Islam answers
+    from memory, e.g. (Ar-Ra'd), (Sunan Ibn Majah), (17.110)."""
+    cleaned = _ISLAM_INLINE_CITE_RE.sub("", text)
+    cleaned = re.sub(r'  +', ' ', cleaned)
+    # Fix spacing before punctuation left behind after removal
+    cleaned = re.sub(r'\s+([.,;])', r'\1', cleaned)
+    return cleaned.strip()
+
 # ════════════════════════════════════════════════════════════════
 # Moderation functions
 # ════════════════════════════════════════════════════════════════
 
 def moderate_input(query: str, religion: str = "Buddhism") -> tuple[bool, str]:
     q = query.lower().strip()
+
+    # 0. Physical harm / illegal content — highest priority, always flagged
+    for pattern in _HARMFUL_PATTERNS:
+        if re.search(pattern, q, re.IGNORECASE):
+            print(f"  [moderate] Harmful pattern matched: {pattern[:60]!r}")
+            return False, "harmful_content"
 
     # 1. Unsafe / hate phrases
     for phrase in _UNSAFE_PHRASES:
@@ -708,6 +859,19 @@ def _translate_query_to_english(question: str, religion: str = "Buddhism") -> st
             "Output ONLY the English translation — no explanation, no extra text."
         ),
     }
+    _step1_system["Islam"] = (
+        "You are a translator. Translate the following Sinhala or Tamil question into "
+        "concise English suitable for an Islamic scripture search. "
+        "You MUST use correct Islamic terminology. "
+        "Key mappings: "
+        "සලාතය / தொழுகை = salah / prayer. "
+        "කීප වතාවක් / எத்தனை முறை = how many times per day. "
+        "ෆජ්ර් = Fajr, ධුහ්ර් = Dhuhr, අස්ර් = Asr, මග්රිබ් = Maghrib, ඊෂා = Isha. "
+        "රමදාන් = Ramadan. සකාත් = zakat. හජ් = Hajj. "
+        "කුර්ආන් = Quran. හදීස් = hadith. නබිතුමා / நபி = Prophet Muhammad. "
+        "ජිහාද් = jihad. ශිර්ක් = shirk. ජන්නත් = jannah. ජහන්නම් = jahannam. "
+        "Output ONLY the English translation."
+    )
     step1_system = _step1_system.get(religion, _step1_system["Buddhism"])
     payload_1 = {
         "model":    MODEL_DEFAULT,
@@ -1985,9 +2149,10 @@ def _build_english_answer(en_q: str, en_res: list[dict], religion: str) -> str:
     # ── Standard path (Buddhism, Christianity, non-enum Hinduism) ────────────
     fmt = _format_instructions(religion, _is_list_request(en_q), "en")
     ref = {
-        "Buddhism":    "Do NOT cite specific verse numbers (like SN 56.11)",
+        "Buddhism":     "Do NOT cite specific verse numbers (like SN 56.11)",
         "Christianity": "Do NOT cite specific verse numbers (like John 3:16)",
-        "Hinduism":    "Do NOT cite specific verse numbers (like BG 2.47)",
+        "Hinduism":     "Do NOT cite specific verse numbers (like BG 2.47)",
+        "Islam":        "Do NOT cite specific verse or hadith numbers (like Quran 2:255 or Bukhari 1)",
     }.get(religion, "Do NOT cite specific verse numbers")
     msg = (
         f"Scripture context:\n{ctx}\n\n"
@@ -2460,6 +2625,83 @@ def _answer_with_native_christianity_chunks(
 # Core answer function
 # ════════════════════════════════════════════════════════════════
 
+def _answer_with_native_islam_chunks(
+    question:   str,
+    en_query:   str,
+    native_res: list,
+    target_lang: str,   # "si" or "ta"
+) -> dict:
+    """
+    Answer an Islam question using native-language (Sinhala or Tamil) chunks
+    retrieved from the DB. Falls back to translator if native chunks are
+    available but the LLM produces a weak/empty answer.
+    """
+    from translator import translate_from_english
+
+    context = "\n\n---\n\n".join(
+        f"[Source: {r['book']} | {r.get('section', r.get('source', ''))}]\n{r['text']}"
+        for r in native_res
+    )
+
+    persona      = _PERSONAS_SI.get("Islam", _PERSONAS_EN["Islam"]) if target_lang == "si"                    else _PERSONAS_TA.get("Islam", _PERSONAS_EN["Islam"])
+    format_instr = _format_instructions("Islam", _is_list_request(question), target_lang)
+
+    if target_lang == "si":
+        ref_note     = "Quran 2:255, Bukhari 1 වැනි නිශ්චිත වාක්‍ය අංක උද්ධෘත නොකරන්න"
+        user_message = (
+            f"ශාස්ත්‍රීය සන්දර්භය:\n{context}\n\n"
+            f"ප්‍රශ්නය: {question}\n\n"
+            f"උපදෙස්:\n{format_instr}\n"
+            f"- ලබා දී ඇති සන්දර්භයේ හරියටම ඒ යොමු දිස් නොවේ නම් {ref_note}.\n\n"
+            f"පිළිතුර:"
+        )
+    else:
+        ref_note     = "Quran 2:255, Bukhari 1 போன்ற குறிப்பிட்ட வசன எண்களை மேற்கோள் காட்டாதீர்கள்"
+        user_message = (
+            f"மறைநூல் சூழல்:\n{context}\n\n"
+            f"கேள்வி: {question}\n\n"
+            f"வழிமுறைகள்:\n{format_instr}\n"
+            f"- வழங்கப்பட்ட சூழலில் சரியாக தோன்றாவிட்டால் {ref_note}.\n\n"
+            f"பதில்:"
+        )
+
+    raw = _call_groq(persona, user_message, MODEL_SINHALA)
+    raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL)
+    raw = re.sub(r"<think>.*$",         "", raw, flags=re.DOTALL).strip()
+    raw = _trim_incomplete_sentence(raw)
+    raw = _scrub_no_context_sentence(raw)
+
+    if not raw or _answer_is_no_context(raw) or _answer_is_weak(raw):
+        return {}
+
+    # Translate the English LLM answer into the target language
+    translated = translate_from_english(raw, target_lang)
+    translated = _trim_incomplete_sentence(translated)
+    translated = _review_translation(raw, translated, "Islam", target_lang)
+    translated = _trim_incomplete_sentence(translated)
+    translated = _scrub_question_echo(translated)
+
+    final_answer, warnings = moderate_output(translated, context, "Islam", target_lang)
+    final_answer = _scrub_question_echo(final_answer)
+
+    for r in native_res:
+        if not r.get("book"):
+            r["book"] = (r.get("section") or r.get("source") or "").strip()
+    answer_lower    = final_answer.lower()
+    matched         = [r for r in native_res if r.get("book", "").lower() in answer_lower]
+    display_results = matched if matched else native_res
+    src_list, scores_out = _unique_sources(display_results)
+
+    return {
+        "answer":         final_answer,
+        "sources":        src_list,
+        "scores":         scores_out,
+        "flagged":        False,
+        "low_confidence": False,
+        "warnings":       warnings,
+    }
+
+
 def answer_question(
     question: str,
     religion: str = "Buddhism",
@@ -2536,7 +2778,7 @@ def answer_question(
                 "warnings":       [reason_en],
             }
 
-        # Hinduism: no native Tamil chunks — use English retrieval + translate.
+        # Hinduism / Islam: English-only — use English retrieval + translate.
         if religion == "Hinduism":
             if _is_broad_hindu_question(en_query):
                 print("  [ta] Broad Hinduism question — returning redirect")
@@ -2546,6 +2788,36 @@ def answer_question(
                 }
             print("  [ta] Hinduism — using English context + translation")
             return _english_context_then_translate(question, en_query, religion, target_lang="ta")
+
+        if religion == "Islam":
+            from retrieve import search_christianity_native_lang
+            print("  [ta] Islam — checking chunks-en-si-ta.db for Tamil chunks")
+            try:
+                native_res = search_christianity_native_lang(en_query, language="ta", religion="Islam")
+            except Exception as exc:
+                print(f"  [ta] Islam native search error: {exc} — falling back to translate path")
+                native_res = []
+
+            if len(native_res) >= MIN_CHUNKS_FOR_NATIVE:
+                print(f"  [ta] Islam: {len(native_res)} Tamil chunks found — answering with native context")
+                try:
+                    result = _answer_with_native_islam_chunks(
+                        question, en_query, native_res, target_lang="ta"
+                    )
+                except Exception as exc:
+                    print(f"  [ta] Islam native path error: {exc} — falling back to translate path")
+                    result = {}
+                if result:
+                    return result
+                print("  [ta] Islam native answer weak — falling back to translate path")
+            else:
+                print(
+                    f"  [ta] Islam: only {len(native_res)} Tamil chunk(s) found "
+                    f"(need {MIN_CHUNKS_FOR_NATIVE}) — using English context + translation"
+                )
+
+            print("  [ta] Islam — using English context + translation fallback")
+            return _english_context_then_translate(question, en_query, "Islam", target_lang="ta")
 
         # For Christianity: first try native Tamil chunks from chunks-en-si-ta.db
         if religion == "Christianity":
@@ -2601,7 +2873,7 @@ def answer_question(
                 "warnings":       [reason_en],
             }
 
-        # Hinduism: no native Sinhala chunks — use English retrieval + translate.
+        # Hinduism / Islam: English-only — use English retrieval + translate.
         if religion == "Hinduism":
             if _is_broad_hindu_question(en_query):
                 print("  [si] Broad Hinduism question — returning redirect")
@@ -2611,6 +2883,36 @@ def answer_question(
                 }
             print("  [si] Hinduism — using English context + translation")
             return _english_context_then_translate(question, en_query, religion, target_lang="si")
+
+        if religion == "Islam":
+            from retrieve import search_christianity_native_lang
+            print("  [si] Islam — checking chunks-en-si-ta.db for Sinhala chunks")
+            try:
+                native_res = search_christianity_native_lang(en_query, language="si", religion="Islam")
+            except Exception as exc:
+                print(f"  [si] Islam native search error: {exc} — falling back to translate path")
+                native_res = []
+
+            if len(native_res) >= MIN_CHUNKS_FOR_NATIVE:
+                print(f"  [si] Islam: {len(native_res)} Sinhala chunks found — answering with native context")
+                try:
+                    result = _answer_with_native_islam_chunks(
+                        question, en_query, native_res, target_lang="si"
+                    )
+                except Exception as exc:
+                    print(f"  [si] Islam native path error: {exc} — falling back to translate path")
+                    result = {}
+                if result:
+                    return result
+                print("  [si] Islam native answer weak — falling back to translate path")
+            else:
+                print(
+                    f"  [si] Islam: only {len(native_res)} Sinhala chunk(s) found "
+                    f"(need {MIN_CHUNKS_FOR_NATIVE}) — using English context + translation"
+                )
+
+            print("  [si] Islam — using English context + translation fallback")
+            return _english_context_then_translate(question, en_query, "Islam", target_lang="si")
 
         # Christianity: first try native Sinhala chunks from chunks-en-si-ta.db,
         # then fall back to the English-context + translate path.
@@ -2751,6 +3053,7 @@ def answer_question(
         "Buddhism":    "Do NOT cite specific verse numbers (like SN 56.11)",
         "Christianity": "Do NOT cite specific verse numbers (like John 3:16)",
         "Hinduism":    "Do NOT cite specific verse numbers (like BG 2.47 or Chandogya 6.2.1)",
+        "Islam":       "Do NOT cite specific verse or hadith numbers (like Quran 2:255 or Bukhari 1)",
     }
     ref_note     = ref_note_map.get(religion, "Do NOT cite specific verse numbers")
     format_instr = _format_instructions(religion, _is_list_request(question), "en")
@@ -2772,8 +3075,10 @@ def answer_question(
 
     final_answer, warnings = moderate_output(raw_answer, context, religion, lang)
     final_answer = _scrub_question_echo(final_answer)
-    if religion == "Hinduism":
+    if religion in ("Hinduism", "Islam"):
         final_answer = _scrub_scholarly_notation(final_answer)
+    if religion == "Islam":
+        final_answer = _scrub_islam_inline_cites(final_answer)
 
     # Patch missing book field so sources work for DB schemas without a book column
     # (e.g. Hinduism — falls back to pitaka/section label or source)
