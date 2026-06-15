@@ -249,7 +249,7 @@ religious-AI/
 | ✅ Done | On-demand religion loading (`/prepare` + `/status`) |
 | ✅ Done | Native-language chunk retrieval for Sinhala/Tamil |
 | ✅ Done | Hinduism — English, Sinhala, Tamil |
-| 🔄 In Progress | Islam — English, Sinhala, Tamil |
+| ✅ Done | Islam — English, Sinhala, Tamil |
 | 📋 Planned | Voice input/output (STT + TTS) |
 | 📋 Planned | Community Q&A archive |
 | 📋 Planned | Admin dashboard for religious leaders |
