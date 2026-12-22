@@ -91,7 +91,7 @@ _PERSONAS_EN = {
 
 Rules you must follow without exception:
 - Answer ONLY using the scripture context provided between [Source: ...] tags.
-  If the provided context does not directly answer the question, say EXACTLY:
+  If none of the provided context relates to the question, say EXACTLY:
   "I do not have enough reliable scriptural context to answer this accurately."
   Do NOT fill gaps with your own knowledge under ANY circumstances.
 - Use simple, clear, everyday language that is welcoming to newcomers.
@@ -125,7 +125,7 @@ Every item in the set must be named first, then described.""",
 
 Rules you must follow without exception:
 - Answer ONLY using the scripture context provided between [Source: ...] tags. Do not use your own knowledge under any circumstances.
-- If the context does not contain enough information, say exactly:
+- If none of the context relates to the question, say exactly:
   "I do not have enough reliable scriptural context to answer this accurately."
 - Use simple, clear, everyday language. Avoid Pali technical terms unless you explain them.
 - Begin with the most human, relatable aspect of the teaching before going deeper.
@@ -145,7 +145,7 @@ CRITICAL — Quoting rules:
 
 Rules you must follow without exception:
 - Answer ONLY using the scripture context provided between [Source: ...] tags. Do not use your own knowledge under any circumstances.
-- If the context does not contain enough information, say exactly:
+- If none of the context relates to the question, say exactly:
   "I do not have enough reliable scriptural context to answer this accurately."
 - Use simple, clear, everyday language that is welcoming to newcomers.
 - Begin with the most human, relatable aspect of the teaching before going deeper.
@@ -167,7 +167,7 @@ CRITICAL — Quoting rules:
 
 Rules you must follow without exception:
 - Answer ONLY using the scripture context provided between [Source: ...] tags. Do not use your own knowledge under any circumstances.
-- If the context does not contain enough information, say exactly:
+- If none of the context relates to the question, say exactly:
   "I do not have enough reliable scriptural context to answer this accurately."
 - Use simple, clear, everyday language that is welcoming to newcomers.
 - Begin with the most human, relatable aspect of the teaching before going deeper.
@@ -2143,6 +2143,15 @@ def _detect_hindu_enum(en_query: str) -> list[str] | None:
     return None
 
 
+# gpt-oss follows the personas' refusal rule very literally and refuses common
+# questions ("What is karma?") whenever no passage is a textbook definition.
+_PARTIAL_CONTEXT_RULE = (
+    "- If the passages discuss the topic without fully defining it, explain what they do "
+    "teach about it, and add nothing that is not in them. Say you do not have enough "
+    "context ONLY if none of the passages relate to the question."
+)
+
+
 def _build_english_answer(en_q: str, en_res: list[dict], religion: str) -> str:
     """Generate an English answer from English scripture chunks.
 
@@ -2203,7 +2212,7 @@ def _build_english_answer(en_q: str, en_res: list[dict], religion: str) -> str:
     msg = (
         f"Scripture context:\n{ctx}\n\n"
         f"Question: {en_q}\n\n"
-        f"Instructions:\n{fmt}\n- {ref}\n\n"
+        f"Instructions:\n{fmt}\n- {ref}\n{_PARTIAL_CONTEXT_RULE}\n\n"
         f"Answer:"
     )
     raw = _call_groq(_PERSONAS_EN[religion], msg, MODEL_DEFAULT)
@@ -2498,6 +2507,39 @@ def _review_translation(
     return reviewed
 
 
+def _translate_answer_with_llm(english: str, religion: str, target_lang: str) -> str:
+    """
+    Translate an English answer when Google Translate is unavailable (it often
+    rate-limits Render's shared IPs). Returns the English text if this fails too.
+    """
+    lang_name, in_script = {
+        "si": ("Sinhala", _is_sinhala),
+        "ta": ("Tamil",   _is_tamil),
+    }[target_lang]
+    system_prompt = (
+        f"You are a professional English to {lang_name} translator of {religion} texts.\n"
+        f"- Translate the whole answer into natural, simple, grammatical {lang_name}.\n"
+        f"- Use the established {lang_name} terms of {religion}.\n"
+        f"- Write every word in {lang_name} script, names included. "
+        f"Never use words from any other language.\n"
+        f"- Do not add, drop or explain anything. Output only the translation."
+    )
+    best = english
+    for _ in range(2):
+        try:
+            translated = _call_groq(system_prompt, english, MODEL_TRANSLATE)
+        except LLMError as exc:
+            print(f"  [translate] LLM translation failed: {exc}")
+            break
+        if in_script(translated):
+            best = translated
+            # A stray Latin word means the model drifted into another language
+            if not re.search(r"[A-Za-z]{3,}", translated):
+                break
+        print("  [translate] LLM translation had foreign words")
+    return best
+
+
 def _english_context_then_translate(
     question: str,
     en_query: str,
@@ -2542,10 +2584,15 @@ def _english_context_then_translate(
             "low_confidence": True, "warnings": ["no_en_answer"],
         }
 
-    # Translate to target language then Qwen3 review
+    # Translate to target language then LLM review
     translated = translate_from_english(en_ans, target_lang)
-    translated  = _trim_incomplete_sentence(translated)
-    translated  = _review_translation(en_ans, translated, religion, target_lang)
+    in_script  = _is_sinhala if target_lang == "si" else _is_tamil
+    if in_script(translated):
+        translated = _trim_incomplete_sentence(translated)
+        translated = _review_translation(en_ans, translated, religion, target_lang)
+    else:
+        # Google Translate failed and handed the English text back
+        translated = _translate_answer_with_llm(en_ans, religion, target_lang)
     translated  = _trim_incomplete_sentence(translated)
     translated  = _scrub_question_echo(translated)
 
@@ -3112,7 +3159,8 @@ def answer_question(
         f"Scripture context:\n{context}\n\n"
         f"Question: {question}\n\n"
         f"Instructions:\n{format_instr}\n"
-        f"- {ref_note} unless those exact references appear in the context above.\n\n"
+        f"- {ref_note} unless those exact references appear in the context above.\n"
+        f"{_PARTIAL_CONTEXT_RULE}\n\n"
         f"Answer:"
     )
 
