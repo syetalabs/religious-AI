@@ -21,17 +21,20 @@ _load_error = None
 _religion_status: dict = {}
 _religion_error:  dict = {}
 _religion_lock = threading.Lock()
+# One download + load at a time: two at once exceed Render's 512 MB limit
+_prepare_lock = threading.Lock()
 
 
 def _background_load():
     global _ready, _load_error
     try:
-        print("=== Background: downloading Buddhism + Christianity data from HuggingFace ===")
-        ensure_data_files(["Buddhism", "Christianity"])
+        with _prepare_lock:
+            print("=== Background: downloading Buddhism + Christianity data from HuggingFace ===")
+            ensure_data_files(["Buddhism", "Christianity"])
 
-        print("=== Background: loading Buddhism index + embedding model ===")
-        from retrieve import _lazy_load
-        _lazy_load("Buddhism")
+            print("=== Background: loading Buddhism index + embedding model ===")
+            from retrieve import _lazy_load
+            _lazy_load("Buddhism")
 
         with _religion_lock:
             _religion_status["Buddhism"] = "ready"
@@ -208,12 +211,13 @@ def _prepare_religion_bg(religion: str):
         _religion_status[religion] = "loading"
 
     try:
-        print(f"=== /prepare: downloading {religion} data ===")
-        ensure_data_files([religion])
+        with _prepare_lock:
+            print(f"=== /prepare: downloading {religion} data ===")
+            ensure_data_files([religion])
 
-        print(f"=== /prepare: loading {religion} index ===")
-        from retrieve import _lazy_load
-        _lazy_load(religion)
+            print(f"=== /prepare: loading {religion} index ===")
+            from retrieve import _lazy_load
+            _lazy_load(religion)
 
         with _religion_lock:
             _religion_status[religion] = "ready"
