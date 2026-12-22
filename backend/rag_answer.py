@@ -2507,6 +2507,53 @@ def _review_translation(
     return reviewed
 
 
+def _is_refusal(answer: str) -> bool:
+    """True when the model said the passages do not answer the question."""
+    return "do not have enough reliable scriptural context" in answer.lower()
+
+
+def _retry_with_more_context(question: str, religion: str) -> tuple[str, list[dict]] | None:
+    """
+    The first model refused. Search wider and ask the stronger model once.
+    Returns (answer, results), or None if it refuses too or nothing is relevant.
+    """
+    results = search(question, religion=religion, language="en", top_k=12)
+    if not results or results[0]["score"] < 0.5:
+        return None
+
+    picked, seen, size = [], set(), 0
+    for r in results:
+        if r["text"][:200] in seen:
+            continue
+        if picked and size + len(r["text"]) > 9000:   # stay inside Groq's per-minute token limit
+            break
+        seen.add(r["text"][:200])
+        size += len(r["text"])
+        picked.append(r)
+
+    context = _source_context(picked)
+    message = (
+        f"Scripture context:\n{context}\n\n"
+        f"Question: {question}\n\n"
+        f"Instructions:\n"
+        f"- These passages were found because they mention this topic. In 3 to 6 sentences, "
+        f"explain what they teach about it, combining the passages.\n"
+        f"- Use only what the passages say. Do NOT cite verse numbers.\n"
+        f"{_PARTIAL_CONTEXT_RULE}\n\n"
+        f"Answer:"
+    )
+    print(f"  [retry] Refused; asking {MODEL_TRANSLATE!r} with {len(picked)} passages")
+    answer = _trim_incomplete_sentence(_call_groq(_PERSONAS_EN[religion], message, MODEL_TRANSLATE))
+    return None if _is_refusal(answer) else (answer, picked)
+
+
+def _source_context(results: list[dict]) -> str:
+    return "\n\n---\n\n".join(
+        f"[Source: {r['book']} | {r.get('pitaka', r.get('testament', ''))}]\n{r['text']}"
+        for r in results
+    )
+
+
 def _translate_answer_with_llm(english: str, religion: str, target_lang: str) -> str:
     """
     Translate an English answer when Google Translate is unavailable (it often
@@ -2574,6 +2621,8 @@ def _english_context_then_translate(
 
     en_res = _refine_results(en_res, religion)
     en_ans = _build_english_answer(en_query, en_res, religion)
+    if _is_refusal(en_ans):
+        en_ans, en_res = _retry_with_more_context(en_query, religion) or ("", en_res)
 
     # Only bail out if the LLM itself says it has no context (hallucination guard).
     # A translated answer for si/ta is still valid even if it went through English retrieval.
@@ -3169,6 +3218,19 @@ def answer_question(
     raw_answer = re.sub(r"<think>.*?</think>", "", raw_answer, flags=re.DOTALL)
     raw_answer = re.sub(r"<think>.*$",         "", raw_answer, flags=re.DOTALL).strip()
     raw_answer = _trim_incomplete_sentence(raw_answer)
+    if _is_refusal(raw_answer):
+        retried = _retry_with_more_context(question, religion)
+        if not retried:
+            return {
+                "answer":         _FALLBACK_MESSAGES["en"]["no_context"],
+                "sources":        [],
+                "scores":         [],
+                "flagged":        False,
+                "low_confidence": True,
+                "warnings":       [],
+            }
+        raw_answer, results = retried
+        context = _source_context(results)
     raw_answer = _scrub_question_echo(raw_answer)
 
     final_answer, warnings = moderate_output(raw_answer, context, religion, lang)
