@@ -140,6 +140,10 @@ GROQ_API_KEY=your_groq_api_key_here
 # GROQ_MODEL_TRANSLATE=openai/gpt-oss-120b
 # GROQ_MODEL_SINHALA=openai/gpt-oss-120b
 
+# Optional, recommended in production: Google Cloud Translation API key.
+# Without it, Sinhala and Tamil answers depend on a free endpoint that often refuses Render.
+# GOOGLE_TRANSLATE_API_KEY=your_google_cloud_key_here
+
 # Notion
 NOTION_API_KEY=your_notion_integration_token_here
 NOTION_DATABASE_ID=your_notion_database_id_here

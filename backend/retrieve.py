@@ -166,7 +166,9 @@ def _load_religion(religion: str) -> None:
         raise FileNotFoundError(f"Chunks DB not found: {db_path}")
 
     print(f"Loading FAISS index for {religion}...")
-    idx = faiss.read_index(str(faiss_path))
+    # Map the index from disk instead of copying ~150 MB into RAM; the OS can
+    # drop these pages when memory is tight. Older faiss versions lack the flag.
+    idx = faiss.read_index(str(faiss_path), getattr(faiss, "IO_FLAG_MMAP_IFC", 0))
     print(f"  {religion}: {idx.ntotal:,} vectors loaded")
 
     print(f"Connecting to SQLite for {religion}...")
