@@ -152,6 +152,34 @@ def _load_embedding_model():
 # ────────────────────────────────────────────────────────────────
 # Load a single religion's index + DB
 # ────────────────────────────────────────────────────────────────
+def _read_compact_index(path: Path) -> faiss.Index:
+    """
+    Load a flat index as 16-bit floats: half the RAM with near-identical scores.
+    It must stay in RAM, because every search scans all of it and Render's disk
+    is too slow for that. The converted copy is kept on disk for the next load.
+    """
+    compact_path = path.with_suffix(".fp16.bin")
+    if compact_path.exists():
+        return faiss.read_index(str(compact_path))
+
+    # Mapped, so converting never holds the full-size index in RAM
+    source = faiss.read_index(str(path), getattr(faiss, "IO_FLAG_MMAP_IFC", 0))
+    if not isinstance(source, faiss.IndexFlat):
+        return source
+
+    compact = faiss.IndexScalarQuantizer(
+        source.d, faiss.ScalarQuantizer.QT_fp16, source.metric_type
+    )
+    batch = 4096
+    for start in range(0, source.ntotal, batch):
+        compact.add(source.reconstruct_n(start, min(batch, source.ntotal - start)))
+
+    tmp_path = compact_path.with_suffix(".tmp")
+    faiss.write_index(compact, str(tmp_path))
+    tmp_path.replace(compact_path)
+    return compact
+
+
 def _load_religion(religion: str) -> None:
     paths = _RELIGION_PATHS.get(religion)
     if paths is None:
@@ -166,9 +194,7 @@ def _load_religion(religion: str) -> None:
         raise FileNotFoundError(f"Chunks DB not found: {db_path}")
 
     print(f"Loading FAISS index for {religion}...")
-    # Map the index from disk instead of copying ~150 MB into RAM; the OS can
-    # drop these pages when memory is tight. Older faiss versions lack the flag.
-    idx = faiss.read_index(str(faiss_path), getattr(faiss, "IO_FLAG_MMAP_IFC", 0))
+    idx = _read_compact_index(faiss_path)
     print(f"  {religion}: {idx.ntotal:,} vectors loaded")
 
     print(f"Connecting to SQLite for {religion}...")
