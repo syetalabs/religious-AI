@@ -68,8 +68,8 @@ The project was born from a need for accessible, trustworthy religious guidance 
 | **Embeddings** | ONNX Runtime (`all-MiniLM-L6-v2` exported to ONNX) |
 | **Vector Search** | FAISS (`IndexFlatIP` with L2 normalisation) |
 | **Database** | SQLite (`chunks.db` per religion) |
-| **LLM (English)** | Groq API — `llama-3.1-8b-instant` |
-| **LLM (Sinhala/Tamil)** | Groq API — `qwen/qwen3-32b` |
+| **LLM (English)** | Groq API — `openai/gpt-oss-20b` |
+| **LLM (Sinhala/Tamil)** | Groq API — `openai/gpt-oss-120b` |
 | **Translation** | Google Translate (via `deep-translator`) |
 | **Frontend** | React 18, Vite |
 | **Data Hosting** | Hugging Face Datasets (`sdevr/religious-ai-data`) |
@@ -135,6 +135,10 @@ The frontend will be available at `http://localhost:5173`.
 ```env
 # LLM
 GROQ_API_KEY=your_groq_api_key_here
+# Optional: change models without a code change if Groq retires one
+# GROQ_MODEL_DEFAULT=openai/gpt-oss-20b
+# GROQ_MODEL_TRANSLATE=openai/gpt-oss-120b
+# GROQ_MODEL_SINHALA=openai/gpt-oss-120b
 
 # Notion
 NOTION_API_KEY=your_notion_integration_token_here

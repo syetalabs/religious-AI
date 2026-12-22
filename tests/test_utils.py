@@ -19,7 +19,7 @@ load_dotenv()
 API_BASE     = os.environ.get("API_BASE", "http://localhost:8000")
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_URL     = "https://api.groq.com/openai/v1/chat/completions"
-JUDGE_MODEL  = "llama-3.3-70b-versatile"
+JUDGE_MODEL  = os.environ.get("GROQ_MODEL_JUDGE") or "openai/gpt-oss-120b"
 
 PASS_THRESHOLD   = 6   # score ≥ 6/10 to pass
 TIMEOUT_SECONDS  = 60  # per /ask call
@@ -139,7 +139,8 @@ def judge(question: str, answer: str, language: str) -> tuple[int, str]:
                     {"role": "user",   "content": prompt},
                 ],
                 "temperature": 0,
-                "max_tokens": 120,
+                "max_tokens": 1024,          # includes gpt-oss hidden reasoning
+                "reasoning_effort": "low",
             },
             timeout=30,
         )

@@ -156,7 +156,7 @@ def ask_question(request: QuestionRequest):
     language = request.language
 
     from retrieve import _lazy_load
-    from rag_answer import answer_question
+    from rag_answer import answer_question, LLMError
 
     # _lazy_load evicts any currently-loaded religion before loading the new one
     _lazy_load(request.religion)
@@ -166,11 +166,15 @@ def ask_question(request: QuestionRequest):
     print(f"[ASK] question={request.question[:80]!r}")
 
     t0 = time.time()
-    result = answer_question(
-        question=request.question,
-        religion=request.religion,
-        language=language,
-    )
+    try:
+        result = answer_question(
+            question=request.question,
+            religion=request.religion,
+            language=language,
+        )
+    except LLMError as exc:
+        # Show the message in the chat, without scripture sources it did not use
+        result = {"answer": str(exc), "warnings": ["llm_error"]}
     elapsed_ms = int((time.time() - t0) * 1000)
 
     flagged  = result.get("flagged", False)

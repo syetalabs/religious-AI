@@ -14,10 +14,34 @@ load_dotenv()
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_URL     = "https://api.groq.com/openai/v1/chat/completions"
 
-# Models
-MODEL_DEFAULT   = "llama-3.1-8b-instant"    # English answers
-MODEL_TRANSLATE = "llama-3.3-70b-versatile"  # Translation & nuance verification (faster than Qwen3)
-MODEL_SINHALA   = "qwen/qwen3-32b"           # Final SI/TA answer generation + terminology review
+# Models — override with env vars when Groq retires one, no code change needed.
+# Current list and shutdown dates: https://console.groq.com/docs/deprecations
+MODEL_DEFAULT   = os.environ.get("GROQ_MODEL_DEFAULT")   or "openai/gpt-oss-20b"   # English answers, first-pass query translation
+MODEL_TRANSLATE = os.environ.get("GROQ_MODEL_TRANSLATE") or "openai/gpt-oss-120b"  # Translation retry, nuance check & review
+MODEL_SINHALA   = os.environ.get("GROQ_MODEL_SINHALA")   or "openai/gpt-oss-120b"  # SI/TA answers from native scripture
+
+# gpt-oss models spend completion tokens on hidden reasoning before the answer,
+# so small max_tokens limits would otherwise come back empty.
+_REASONING_HEADROOM = 1024
+
+
+def _groq_payload(model: str, messages: list[dict], temperature: float, max_tokens: int) -> dict:
+    """Build a chat payload, adding the settings gpt-oss reasoning models need."""
+    payload = {
+        "model":       model,
+        "messages":    messages,
+        "temperature": temperature,
+        "max_tokens":  max_tokens,
+    }
+    if model.startswith("openai/gpt-oss"):
+        payload["reasoning_effort"]  = "low"
+        payload["include_reasoning"] = False
+        payload["max_tokens"]        = max(max_tokens, _REASONING_HEADROOM)
+    return payload
+
+
+class LLMError(Exception):
+    """The LLM call failed. str(exc) is safe to show to the user."""
 
 if not GROQ_API_KEY:
     raise EnvironmentError(
@@ -873,25 +897,26 @@ def _translate_query_to_english(question: str, religion: str = "Buddhism") -> st
         "Output ONLY the English translation."
     )
     step1_system = _step1_system.get(religion, _step1_system["Buddhism"])
-    payload_1 = {
-        "model":    MODEL_DEFAULT,
-        "messages": [
+    payload_1 = _groq_payload(
+        model=MODEL_DEFAULT,
+        messages=[
             {
                 "role":    "system",
                 "content": step1_system,
             },
             {"role": "user", "content": question},
         ],
-        "temperature": 0.0,
-        "max_tokens":  80,
-    }
+        temperature=0.0,
+        max_tokens=80,
+    )
     try:
         resp = requests.post(GROQ_URL, headers=headers, json=payload_1, timeout=15)
         resp.raise_for_status()
         step1 = resp.json()["choices"][0]["message"]["content"].strip()
         step1 = re.sub(r"<think>.*?</think>", "", step1, flags=re.DOTALL).strip()
         step1 = step1 or question
-    except Exception:
+    except Exception as exc:
+        print(f"  [translate] Step1 failed with {MODEL_DEFAULT!r}: {exc}")
         step1 = question   # will be caught by the script-check below
 
     # ── Step 1b: Retry with a stronger model if llama returned untranslated text ──
@@ -905,15 +930,15 @@ def _translate_query_to_english(question: str, religion: str = "Buddhism") -> st
             "Output ONLY English — absolutely no Sinhala, Tamil, or other scripts. "
             "No explanations, no original text, no quotes. Just the English translation."
         )
-        payload_retry = {
-            "model":    MODEL_TRANSLATE,
-            "messages": [
+        payload_retry = _groq_payload(
+            model=MODEL_TRANSLATE,
+            messages=[
                 {"role": "system", "content": retry_system},
                 {"role": "user",   "content": question},
             ],
-            "temperature": 0.0,
-            "max_tokens":  80,
-        }
+            temperature=0.0,
+            max_tokens=80,
+        )
         try:
             resp2 = requests.post(GROQ_URL, headers=headers, json=payload_retry, timeout=20)
             resp2.raise_for_status()
@@ -925,8 +950,8 @@ def _translate_query_to_english(question: str, religion: str = "Buddhism") -> st
             else:
                 print(f"  [translate] Retry also failed — using original question for search")
                 return question
-        except Exception:
-            print(f"  [translate] Retry exception — using original question for search")
+        except Exception as exc:
+            print(f"  [translate] Retry exception ({exc}) — using original question for search")
             return question
 
     # ── Step 2: Nuance verification ──────────────────────────────
@@ -1226,9 +1251,9 @@ def _translate_query_to_english(question: str, religion: str = "Buddhism") -> st
                     "  ත්‍රිපිටකය             → Tipitaka — Pali Canon\n"
         )
 
-    payload_2 = {
-        "model":    MODEL_TRANSLATE,
-        "messages": [
+    payload_2 = _groq_payload(
+        model=MODEL_TRANSLATE,
+        messages=[
             {
                 "role":    "system",
                 "content": step2_system,
@@ -1241,9 +1266,9 @@ def _translate_query_to_english(question: str, religion: str = "Buddhism") -> st
                 ),
             },
         ],
-        "temperature": 0.0,
-        "max_tokens":  150,
-    }
+        temperature=0.0,
+        max_tokens=150,
+    )
     try:
         resp = requests.post(GROQ_URL, headers=headers, json=payload_2, timeout=20)
         resp.raise_for_status()
@@ -1254,8 +1279,8 @@ def _translate_query_to_english(question: str, religion: str = "Buddhism") -> st
                 print(f"  [translate] Step1: {step1!r}")
                 print(f"  [translate] Step2 corrected: {step2!r}")
             return step2
-    except Exception:
-        pass   # step 2 failed — use step 1 result
+    except Exception as exc:
+        print(f"  [translate] Step2 failed with {MODEL_TRANSLATE!r}: {exc} — using step 1 result")
 
     return step1
 
@@ -1286,16 +1311,29 @@ def _parse_retry_after(resp: requests.Response) -> int:
     return 60   # safe default
 
 
+_LLM_FAILED_MESSAGE = "Sorry, I could not generate an answer right now. Please try again in a few minutes."
+
+
+def _to_plain_text(text: str) -> str:
+    """The chat UI shows plain text, so drop markdown and typography gpt-oss tends to add."""
+    text = re.sub(r"【[^】]*】", "", text)                       # citation markers
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text, flags=re.DOTALL)  # bold
+    text = re.sub(r"^#{1,6}\s+", "", text, flags=re.MULTILINE)   # headings
+    text = text.replace("\u2011", "-").replace("\u202f", " ").replace("\u00a0", " ")
+    return text.strip()
+
+
 def _call_groq(system_prompt: str, user_message: str, model: str, max_tokens: int = 4096) -> str:
-    payload = {
-        "model":    model,
-        "messages": [
+    """Return the model's answer as plain text. Raises LLMError if the call fails."""
+    payload = _groq_payload(
+        model=model,
+        messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user",   "content": user_message},
         ],
-        "temperature": 0.1,
-        "max_tokens":  max_tokens,
-    }
+        temperature=0.1,
+        max_tokens=max_tokens,
+    )
     headers = {
         "Authorization": f"Bearer {GROQ_API_KEY}",
         "Content-Type":  "application/json",
@@ -1304,7 +1342,7 @@ def _call_groq(system_prompt: str, user_message: str, model: str, max_tokens: in
         resp = requests.post(GROQ_URL, headers=headers, json=payload, timeout=60)
 
         if resp.status_code == 401:
-            return "The API key is invalid. Please check the configuration."
+            raise LLMError("The API key is invalid. Please check the configuration.")
 
         if resp.status_code == 429:
             wait = _parse_retry_after(resp)
@@ -1319,22 +1357,30 @@ def _call_groq(system_prompt: str, user_message: str, model: str, max_tokens: in
                     time_str = f"{minutes} minute{'s' if minutes != 1 else ''} and {seconds} second{'s' if seconds != 1 else ''}" if seconds else f"{minutes} minute{'s' if minutes != 1 else ''}"
                 else:
                     time_str = f"{seconds} second{'s' if seconds != 1 else ''}"
-                return (
+                raise LLMError(
                     f"The service is currently busy due to high demand. "
                     f"Please try again in {time_str}."
                 )
 
-        resp.raise_for_status()
+        if not resp.ok:
+            # Groq puts the real cause (e.g. a retired model) in the body
+            print(f"  [error] Groq {resp.status_code} for model {model!r}: {resp.text[:500]}")
+            raise LLMError(_LLM_FAILED_MESSAGE)
         data          = resp.json()
         finish_reason = data["choices"][0].get("finish_reason", "")
         if finish_reason == "length":
             print(f"  [warn] Groq response cut off at max_tokens={max_tokens} (finish_reason=length)")
-        return data["choices"][0]["message"]["content"].strip()
+        answer = _to_plain_text(data["choices"][0]["message"].get("content") or "")
+        if not answer:
+            print(f"  [error] Groq returned an empty answer for model {model!r} (finish_reason={finish_reason!r})")
+            raise LLMError(_LLM_FAILED_MESSAGE)
+        return answer
 
-    except requests.exceptions.ConnectionError:
-        return "Cannot connect to the service. Please check your internet connection and try again."
+    except LLMError:
+        raise
     except Exception as e:
-        return f"Something went wrong while generating the answer: {e}"
+        print(f"  [error] Groq call failed for model {model!r}: {e}")
+        raise LLMError(_LLM_FAILED_MESSAGE) from e
 
 # ════════════════════════════════════════════════════════════════
 # Retrieval post-processing
@@ -2436,7 +2482,11 @@ def _review_translation(
         f"{translated_text}"
     )
 
-    reviewed = _call_groq(system_prompt, user_message, MODEL_TRANSLATE)
+    try:
+        reviewed = _call_groq(system_prompt, user_message, MODEL_TRANSLATE)
+    except LLMError as exc:
+        print(f"  [review] Review failed ({exc}) — keeping original translation")
+        return translated_text
     reviewed = re.sub(r"<think>.*?</think>", "", reviewed, flags=re.DOTALL)
     reviewed = re.sub(r"<think>.*$",         "", reviewed, flags=re.DOTALL).strip()
 
