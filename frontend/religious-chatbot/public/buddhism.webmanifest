@@ -1,0 +1,15 @@
+{
+  "name": "දහම් මිතුරා",
+  "short_name": "දහම් මිතුරා",
+  "description": "Ask about Buddhism in Sinhala, Tamil or English, by typing or speaking.",
+  "lang": "si",
+  "start_url": "/buddhism/",
+  "scope": "/buddhism/",
+  "display": "standalone",
+  "background_color": "#161A4D",
+  "theme_color": "#161A4D",
+  "icons": [
+    { "src": "/moon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/moon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,3 +1,4 @@
+import json
 import os
 
 # hf-xet buffers large downloads in RAM, which overruns Render's 512 MB limit.
@@ -13,11 +14,15 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from fastapi.responses import Response, StreamingResponse
+from pydantic import BaseModel, Field
+from typing import Literal
 
 from data_fetcher import ensure_data_files
+from limits import check_limit
 
 _ready      = False
 _load_error = None
@@ -88,6 +93,23 @@ class QuestionRequest(BaseModel):
     question: str
     religion: str = "Buddhism"   # "Buddhism" | "Christianity" | "Hinduism"
     language: str = "en"         # "en"|"si"|"ta"  (Hinduism: "en" only)
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=20_000)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2_000)
+    history: list[ChatMessage] = Field(default=[], max_length=40)
+    language: Literal["en", "si", "ta"] = "si"
+    length: Literal["short", "full"] = "full"
+
+
+class SpeakRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1_200)
+    language: Literal["en", "si", "ta"] = "si"
 
 
 class FeedbackRequest(BaseModel):
@@ -200,6 +222,80 @@ def ask_question(request: QuestionRequest):
         "flagged":            result.get("flagged", False),
         "warnings":           result.get("warnings", []),
     }
+
+
+# ════════════════════════════════════════════════════════════════
+# Buddhist companion: streamed chat and voice
+# ════════════════════════════════════════════════════════════════
+MAX_AUDIO_BYTES = 4 * 1024 * 1024   # about two minutes of 16 kHz mono WAV
+
+
+@app.post("/chat")
+def chat(payload: ChatRequest, request: Request):
+    """Stream an answer as server-sent events. See companion.stream_chat for the events."""
+    if _load_error or not _ready:
+        raise HTTPException(status_code=503, detail="Server is still loading data. Please retry in a moment.")
+    check_limit(request, "chat")
+
+    from companion import stream_chat
+
+    def events():
+        t0 = time.time()
+        try:
+            for event in stream_chat(
+                payload.message.strip(), [m.model_dump() for m in payload.history], payload.language, payload.length,
+            ):
+                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+        except Exception as exc:
+            print(f"[CHAT] failed: {exc!r}")
+            yield 'data: {"type": "error", "code": "busy"}\n\n'
+        # The question itself is not logged: people share private worries here
+        print(f"[CHAT] lang={payload.language} length={payload.length} {int((time.time() - t0) * 1000)}ms")
+
+    return StreamingResponse(
+        events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@app.get("/voice")
+def voice_support():
+    """Tell the page which voice buttons to show."""
+    from llm import can_listen, can_speak
+    return {"listen": can_listen(), "speak": can_speak()}
+
+
+@app.post("/voice/transcribe")
+async def voice_transcribe(request: Request, language: Literal["en", "si", "ta"] = "si"):
+    """WAV recording in the request body, text out."""
+    check_limit(request, "listen")
+    if int(request.headers.get("content-length") or 0) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="The recording is too long.")
+    audio = await request.body()
+    if len(audio) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="The recording is too long.")
+    if audio[:4] != b"RIFF":
+        raise HTTPException(status_code=415, detail="Send a WAV recording.")
+
+    from llm import transcribe
+    from rag_answer import LLMError
+    try:
+        return {"text": await run_in_threadpool(transcribe, audio, language)}
+    except LLMError:
+        raise HTTPException(status_code=502, detail="Could not understand the recording.")
+
+
+@app.post("/voice/speak")
+def voice_speak(payload: SpeakRequest, request: Request):
+    check_limit(request, "speak")
+    from llm import can_speak, speak
+    from rag_answer import LLMError
+    if not can_speak():
+        raise HTTPException(status_code=503, detail="Voice is not set up.")
+    try:
+        audio, media_type = speak(payload.text, payload.language)
+    except LLMError:
+        raise HTTPException(status_code=502, detail="Could not create the audio.")
+    return Response(audio, media_type=media_type)
 
 
 # ════════════════════════════════════════════════════════════════
