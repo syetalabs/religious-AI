@@ -22,6 +22,7 @@ import limits
 import llm
 import main
 from buddhist_basics import find_cards
+from scripts import has_foreign_letters, repair
 
 WAV = llm._pcm_to_wav(b"\0\0" * 1600)
 CHUNK = {"text": "Monks, all conditioned things are impermanent. " * 60, "book": "Samyutta Nikaya",
@@ -87,6 +88,7 @@ def api(monkeypatch):
     monkeypatch.setattr(companion, "search", lambda *a, **k: [dict(CHUNK) for _ in range(5)])
     monkeypatch.setattr(main, "_ready", True)
     limits._hits.clear()
+    llm._resting_until.clear()
     yield TestClient(main.app)     # not entered, so the data download does not start
     server.shutdown()
 
@@ -111,6 +113,28 @@ def test_cut_off_answer_is_continued(api):
     FakeAI.cut_off_first = True
     _, text = ask(api, "What is Nibbana?", "en")
     assert text.startswith("නිවන යනු [1]තණ්හාව නැති කිරීමයි")
+
+
+def test_busy_model_is_left_alone_for_a_while(api):
+    FakeAI.fail = {"gemini"}
+    ask(api, "What is Nibbana?", "en")
+    FakeAI.calls.clear()
+    ask(api, "What is Nibbana?", "en")
+    assert [path for path, _ in FakeAI.calls] == ["/groq/chat/completions"]
+
+
+def test_all_models_resting_still_answers(api):
+    FakeAI.fail = {"gemini", "groq"}
+    ask(api, "What is Nibbana?", "en")
+    FakeAI.fail = set()
+    assert ask(api, "What is Nibbana?", "en")[1]
+
+
+def test_letters_from_other_scripts_are_repaired():
+    assert repair("අකු\u0cb6ල අඝාත\u0935\u093f\u0928ය", "si") == "අකුශල අඝාතවිනය"
+    assert repair("නිවන [1] **Nibbana**.", "si") == "නිවන [1] **Nibbana**."
+    assert repair("நிர்வாணம்", "ta") == "நிர்வாணம்" and repair("\u0915\u0927\u0943", "ta") == "கத\u0943"
+    assert has_foreign_letters("ඉන්නේ \u0686\u0637ورද?") and not has_foreign_letters("ඉන්නේ කොහොමද? “ඔව්” Nibbāna")
 
 
 def test_falls_back_to_groq(api):

@@ -19,6 +19,7 @@ from rag_answer import (
     LLMError, _is_greeting,
 )
 from retrieve import search
+from scripts import has_foreign_letters, repair
 
 MAX_PASSAGES       = 6
 MAX_PER_BOOK       = 2
@@ -156,7 +157,9 @@ After the answer, write a line containing only {marker} and then three short fol
 _LANGUAGE_RULES = {
     "en": "Use simple, clear English.",
     "si": (
-        "Use natural, simple Sinhala as spoken respectfully in Sri Lanka, in Sinhala script only, never a word-for-word translation of English. "
+        "Use natural, simple Sinhala as spoken respectfully in Sri Lanka, never a word-for-word translation of English. "
+        "Write every word in Sinhala letters, Pali words too. Never use a letter from Hindi, Kannada, Tamil, Arabic or any other script. "
+        "Speak to the person as ඔබ, as an equal: never call them දරුවා, පුතා or දුව. "
         "Use the established terms: චතුරාර්ය සත්‍යය, ආර්ය අෂ්ටාංගික මාර්ගය, පංච ශීලය, කර්මය, නිවන, අනිත්‍ය, දුක්ඛ, අනාත්ම, මෛත්‍රිය, කරුණාව, සතිය, භාවනාව. "
         "Refer to the Buddha as බුදුරජාණන් වහන්සේ, with වදාළ සේක for his speech, and to monks as ස්වාමීන් වහන්සේ or හාමුදුරුවෝ."
     ),
@@ -271,9 +274,9 @@ def stream_chat(message: str, history: list[dict], language: str, length: str):
         suggestions = []
         for part in _split_suggestions(_answer_pieces(system, messages, language)):
             if isinstance(part, list):
-                suggestions = part
+                suggestions = [s for s in (repair(p, language) for p in part) if not has_foreign_letters(s)]
             else:
-                yield {"type": "delta", "text": part}
+                yield {"type": "delta", "text": repair(part, language)}
         yield {"type": "done", "suggestions": [] if crisis else suggestions}
     except LLMError as exc:
         yield {"type": "error", "code": "interrupted" if str(exc) == "interrupted" else "busy"}

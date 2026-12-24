@@ -150,6 +150,7 @@ GROQ_API_KEY=your_groq_api_key_here
 # GEMINI_API_KEY=your_gemini_key_here
 # Optional: change models or voice without a code change
 # GEMINI_MODEL=gemini-3.8-flash
+# GEMINI_MODEL_BACKUP=gemini-3.6-flash
 # GEMINI_MODEL_LITE=gemini-3.5-flash-lite
 # GEMINI_MODEL_TTS=gemini-3.8-flash-lite-tts
 # GEMINI_VOICE=Sulafat
@@ -230,6 +231,7 @@ religious-AI/
 │   ├── companion.py          # Buddhist companion: streamed chat with cited passages
 │   ├── buddhist_basics.py    # Core teachings with sutta references
 │   ├── llm.py                # Gemini, Groq and Azure: text and speech
+│   ├── scripts.py            # Repairs letters from other scripts in answers
 │   ├── limits.py             # Request limits per visitor
 │   ├── rag_answer.py         # Answer generation (RAG + LLM)
 │   ├── retrieve.py           # FAISS retrieval, per-religion state
