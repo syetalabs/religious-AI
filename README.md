@@ -144,6 +144,20 @@ GROQ_API_KEY=your_groq_api_key_here
 # Without it, Sinhala and Tamil answers depend on a free endpoint that often refuses Render.
 # GOOGLE_TRANSLATE_API_KEY=your_google_cloud_key_here
 
+# Recommended: Google Gemini key (https://aistudio.google.com/apikey) for the Buddhist companion.
+# Writes the Sinhala and Tamil answers, understands spoken questions and speaks the answers.
+# Without it, answers come from Groq in weaker Sinhala, and there is no Sinhala voice.
+# GEMINI_API_KEY=your_gemini_key_here
+# Optional: change models or voice without a code change
+# GEMINI_MODEL=gemini-3.8-flash
+# GEMINI_MODEL_LITE=gemini-3.5-flash-lite
+# GEMINI_MODEL_TTS=gemini-3.8-flash-lite-tts
+# GEMINI_VOICE=Sulafat
+
+# Optional: Azure Speech, used before Gemini for reading answers aloud
+# AZURE_SPEECH_KEY=your_azure_speech_key_here
+# AZURE_SPEECH_REGION=southeastasia
+
 # Notion
 NOTION_API_KEY=your_notion_integration_token_here
 NOTION_DATABASE_ID=your_notion_database_id_here
@@ -213,6 +227,10 @@ Once both files are generated, upload them to the Hugging Face dataset repo to m
 religious-AI/
 ├── backend/
 │   ├── main.py               # FastAPI app, route definitions
+│   ├── companion.py          # Buddhist companion: streamed chat with cited passages
+│   ├── buddhist_basics.py    # Core teachings with sutta references
+│   ├── llm.py                # Gemini, Groq and Azure: text and speech
+│   ├── limits.py             # Request limits per visitor
 │   ├── rag_answer.py         # Answer generation (RAG + LLM)
 │   ├── retrieve.py           # FAISS retrieval, per-religion state
 │   ├── data_fetcher.py       # Fetches raw scripture from external APIs
