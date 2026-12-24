@@ -8,7 +8,8 @@ import json
 import os
 import sys
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 os.environ.setdefault("GROQ_API_KEY", "test")
@@ -31,7 +32,7 @@ CHUNK = {"text": "Monks, all conditioned things are impermanent. " * 60, "book":
 
 class FakeAI(BaseHTTPRequestHandler):
     """Speaks just enough of the Gemini, Groq and Azure APIs."""
-    fail, calls, cut_off_first = set(), [], False
+    fail, calls, cut_off_first, hang = set(), [], False, ""
 
     def log_message(self, *args):
         pass
@@ -46,6 +47,8 @@ class FakeAI(BaseHTTPRequestHandler):
         cls = type(self)
         service = "groq" if "groq" in self.path else "gemini"
         cls.calls.append((self.path, raw))
+        if cls.hang and cls.hang in self.path:
+            time.sleep(1.5)
         if service in cls.fail:
             return self.reply(b'{"error": "no"}', 500)
         if "transcriptions" in self.path:
@@ -78,10 +81,10 @@ class FakeAI(BaseHTTPRequestHandler):
 
 @pytest.fixture
 def api(monkeypatch):
-    server = HTTPServer(("127.0.0.1", 0), FakeAI)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), FakeAI)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_port}"
-    FakeAI.fail, FakeAI.calls, FakeAI.cut_off_first = set(), [], False
+    FakeAI.fail, FakeAI.calls, FakeAI.cut_off_first, FakeAI.hang = set(), [], False, ""
     monkeypatch.setattr(llm, "GEMINI_BASE", base + "/gemini")
     monkeypatch.setattr(llm, "GROQ_URL", base + "/groq/chat/completions")
     monkeypatch.setattr(llm, "GEMINI_API_KEY", "k")
@@ -121,6 +124,16 @@ def test_busy_model_is_left_alone_for_a_while(api):
     FakeAI.calls.clear()
     ask(api, "What is Nibbana?", "en")
     assert [path for path, _ in FakeAI.calls] == ["/groq/chat/completions"]
+
+
+def test_silent_model_is_overtaken(api, monkeypatch):
+    monkeypatch.setattr(llm, "HEAD_START", 0.2)
+    FakeAI.hang = llm.GEMINI_MODEL
+    t0 = time.time()
+    _, text = ask(api, "What is Nibbana?", "en")
+    assert text.strip() == "තණ්හාව නැති කිරීමයි [1]."       # one model's answer, not a mix of two
+    assert time.time() - t0 < 1.2
+    assert list(llm._resting_until) == [llm.GEMINI_MODEL]
 
 
 def test_all_models_resting_still_answers(api):

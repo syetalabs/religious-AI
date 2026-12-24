@@ -10,6 +10,8 @@ import base64
 import io
 import json
 import os
+import queue
+import threading
 import time
 import wave
 from xml.sax.saxutils import escape
@@ -36,10 +38,12 @@ AZURE_VOICES = {
     "en": ("en-US", os.environ.get("AZURE_VOICE_EN") or "en-US-JennyNeural"),
 }
 
-# A busy Gemini model can hang or refuse for minutes. Give up on it quickly, and
-# leave it alone for a while so that only one visitor has to wait.
-SILENCE_LIMIT = 9
-REST_SECONDS  = 300
+# A busy Gemini model can hang or refuse for minutes. When one stays silent, the
+# next is started beside it and the first to speak wins. The loser is then tried
+# last for a while, so that few visitors have to wait.
+HEAD_START    = 3.5
+SILENCE_LIMIT = 25
+REST_SECONDS  = 600
 _resting_until: dict[str, float] = {}
 
 LANGUAGE_NAMES = {"en": "English", "si": "Sinhala", "ta": "Tamil"}
@@ -120,34 +124,74 @@ def _stream_groq(model: str, system: str, messages: list[dict], max_tokens: int)
 def stream_text(system: str, messages: list[dict], language: str, max_tokens: int = 8192):
     """
     Yield the answer in pieces. A final None means it was cut off at max_tokens.
-    Tries each model in turn until one starts to answer.
+    All pieces come from one model: the first that starts to answer.
     """
-    attempts = []
+    models = []
     if GEMINI_API_KEY:
-        attempts += [(_stream_gemini, m) for m in (GEMINI_MODEL, GEMINI_BACKUP, GEMINI_LITE)]
+        models += [(_stream_gemini, m) for m in (GEMINI_MODEL, GEMINI_BACKUP, GEMINI_LITE)]
     groq = [MODEL_DEFAULT, MODEL_TRANSLATE]
-    attempts += [(_stream_groq, m) for m in (groq if language == "en" else reversed(groq))]
-
+    models += [(_stream_groq, m) for m in (groq if language == "en" else reversed(groq))]
     # Resting models go last instead of being dropped, in case all the others fail
-    attempts.sort(key=lambda a: _resting_until.get(a[1], 0) > time.time())
-    for stream, model in attempts:
-        started, t0 = False, time.time()
+    models.sort(key=lambda m: _resting_until.get(m[1], 0) > time.time())
+
+    events: queue.Queue = queue.Queue()     # (model, kind, value)
+    winner = None
+    closed = False
+
+    def run(stream, model):
         try:
             for piece in stream(model, system, messages, max_tokens):
-                if piece and not started:
-                    started = True
-                    print(f"  [llm] {model} started after {time.time() - t0:.1f}s")
-                yield piece
-            if started:
-                return
-            print(f"  [llm] {model} returned nothing")
+                if closed or winner not in (None, model):
+                    return
+                events.put((model, "piece", piece))
+            events.put((model, "end", None))
         except (LLMError, requests.RequestException, ValueError) as exc:
-            print(f"  [llm] {model} failed: {exc}")
-            _resting_until[model] = time.time() + REST_SECONDS
-            if started:
+            events.put((model, "failed", exc))
+
+    waiting, running, t0 = list(models), [], time.time()
+    try:
+        while waiting or running:
+            if waiting and (not running or events.empty()):
+                stream, model = waiting.pop(0)
+                running.append(model)
+                threading.Thread(target=run, args=(stream, model), daemon=True).start()
+            try:
+                model, kind, value = events.get(timeout=HEAD_START if waiting else SILENCE_LIMIT + 10)
+            except queue.Empty:
+                if waiting:
+                    continue
+                break
+            if kind == "piece" and value:
+                winner = model
+                print(f"  [llm] {model} started after {time.time() - t0:.1f}s")
+                for slow in running:
+                    if slow != model:
+                        _resting_until[slow] = time.time() + REST_SECONDS
+                yield value
+                break
+            if kind != "piece":
+                print(f"  [llm] {model} failed: {value or 'no answer'}")
+                _resting_until[model] = time.time() + REST_SECONDS
+                running.remove(model)
+        if winner is None:
+            raise LLMError("no model available")
+
+        while True:
+            try:
+                model, kind, value = events.get(timeout=SILENCE_LIMIT + 10)
+            except queue.Empty:
+                raise LLMError("interrupted") from None
+            if model != winner:
+                continue
+            if kind == "end":
+                return
+            if kind == "failed":
                 # Another model cannot continue this one's half-written answer
-                raise LLMError("interrupted") from exc
-    raise LLMError("no model available")
+                print(f"  [llm] {model} stopped midway: {value}")
+                raise LLMError("interrupted")
+            yield value
+    finally:
+        closed = True
 
 
 def complete_text(system: str, prompt: str) -> str:
