@@ -22,7 +22,6 @@ from rag_answer import GROQ_API_KEY, GROQ_URL, MODEL_DEFAULT, MODEL_TRANSLATE, L
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL   = os.environ.get("GEMINI_MODEL")      or "gemini-3.8-flash"
-GEMINI_BACKUP  = os.environ.get("GEMINI_MODEL_BACKUP") or "gemini-3.6-flash"
 GEMINI_LITE    = os.environ.get("GEMINI_MODEL_LITE") or "gemini-3.5-flash-lite"
 GEMINI_TTS     = os.environ.get("GEMINI_MODEL_TTS")  or "gemini-3.8-flash-lite-tts"
 GEMINI_VOICE   = os.environ.get("GEMINI_VOICE")      or "Sulafat"
@@ -41,7 +40,9 @@ AZURE_VOICES = {
 # A busy Gemini model can hang or refuse for minutes. When one stays silent, the
 # next is started beside it and the first to speak wins. The loser is then tried
 # last for a while, so that few visitors have to wait.
-HEAD_START    = 3.5
+HEAD_START    = 3
+# Groq starts fastest but writes poor Sinhala, so it must not win just by being quick
+GROQ_DELAY    = 15
 SILENCE_LIMIT = 25
 REST_SECONDS  = 600
 _resting_until: dict[str, float] = {}
@@ -128,11 +129,11 @@ def stream_text(system: str, messages: list[dict], language: str, max_tokens: in
     """
     models = []
     if GEMINI_API_KEY:
-        models += [(_stream_gemini, m) for m in (GEMINI_MODEL, GEMINI_BACKUP, GEMINI_LITE)]
+        models += [(_stream_gemini, m) for m in (GEMINI_MODEL, GEMINI_LITE)]
     groq = [MODEL_DEFAULT, MODEL_TRANSLATE]
     models += [(_stream_groq, m) for m in (groq if language == "en" else reversed(groq))]
-    # Resting models go last instead of being dropped, in case all the others fail
-    models.sort(key=lambda m: _resting_until.get(m[1], 0) > time.time())
+    # Resting models go after the others of their kind, not away: the others may fail too
+    models.sort(key=lambda m: (m[0] is _stream_groq, _resting_until.get(m[1], 0) > time.time()))
 
     events: queue.Queue = queue.Queue()     # (model, kind, value)
     winner = None
@@ -148,17 +149,25 @@ def stream_text(system: str, messages: list[dict], language: str, max_tokens: in
         except (LLMError, requests.RequestException, ValueError) as exc:
             events.put((model, "failed", exc))
 
-    waiting, running, t0 = list(models), [], time.time()
+    waiting, running, overdue, t0 = list(models), [], False, time.time()
     try:
         while waiting or running:
-            if waiting and (not running or events.empty()):
+            if waiting and (overdue or not running):
+                overdue = False
                 stream, model = waiting.pop(0)
                 running.append(model)
                 threading.Thread(target=run, args=(stream, model), daemon=True).start()
             try:
-                model, kind, value = events.get(timeout=HEAD_START if waiting else SILENCE_LIMIT + 10)
+                if not waiting:
+                    patience = SILENCE_LIMIT + 10
+                elif waiting[0][0] is _stream_groq and GEMINI_API_KEY:
+                    patience = max(0.1, t0 + GROQ_DELAY - time.time())
+                else:
+                    patience = HEAD_START
+                model, kind, value = events.get(timeout=patience)
             except queue.Empty:
                 if waiting:
+                    overdue = True
                     continue
                 break
             if kind == "piece" and value:

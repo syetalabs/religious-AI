@@ -150,7 +150,6 @@ GROQ_API_KEY=your_groq_api_key_here
 # GEMINI_API_KEY=your_gemini_key_here
 # Optional: change models or voice without a code change
 # GEMINI_MODEL=gemini-3.8-flash
-# GEMINI_MODEL_BACKUP=gemini-3.6-flash
 # GEMINI_MODEL_LITE=gemini-3.5-flash-lite
 # GEMINI_MODEL_TTS=gemini-3.8-flash-lite-tts
 # GEMINI_VOICE=Sulafat

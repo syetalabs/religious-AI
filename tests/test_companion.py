@@ -49,7 +49,7 @@ class FakeAI(BaseHTTPRequestHandler):
         cls.calls.append((self.path, raw))
         if cls.hang and cls.hang in self.path:
             time.sleep(1.5)
-        if service in cls.fail:
+        if service in cls.fail or any(name in self.path for name in cls.fail):
             return self.reply(b'{"error": "no"}', 500)
         if "transcriptions" in self.path:
             return self.reply(json.dumps({"text": "groq heard"}).encode())
@@ -118,12 +118,18 @@ def test_cut_off_answer_is_continued(api):
     assert text.startswith("නිවන යනු [1]තණ්හාව නැති කිරීමයි")
 
 
-def test_busy_model_is_left_alone_for_a_while(api):
-    FakeAI.fail = {"gemini"}
+def test_groq_does_not_overtake_slow_gemini(api, monkeypatch):
+    monkeypatch.setattr(llm, "HEAD_START", 0.1)
+    FakeAI.hang = "gemini"
     ask(api, "What is Nibbana?", "en")
-    FakeAI.calls.clear()
-    ask(api, "What is Nibbana?", "en")
-    assert [path for path, _ in FakeAI.calls] == ["/groq/chat/completions"]
+    assert not any("groq" in path for path, _ in FakeAI.calls)
+
+
+def test_groq_waits_when_one_gemini_model_fails_and_the_other_is_slow(api, monkeypatch):
+    monkeypatch.setattr(llm, "HEAD_START", 0.1)
+    FakeAI.hang, FakeAI.fail = "gemini", {llm.GEMINI_MODEL}
+    assert ask(api, "What is Nibbana?", "en")[1]
+    assert not any("groq" in path for path, _ in FakeAI.calls)
 
 
 def test_silent_model_is_overtaken(api, monkeypatch):
@@ -134,6 +140,9 @@ def test_silent_model_is_overtaken(api, monkeypatch):
     assert text.strip() == "තණ්හාව නැති කිරීමයි [1]."       # one model's answer, not a mix of two
     assert time.time() - t0 < 1.2
     assert list(llm._resting_until) == [llm.GEMINI_MODEL]
+    FakeAI.calls.clear()
+    ask(api, "What is Nibbana?", "en")
+    assert len(FakeAI.calls) == 1 and llm.GEMINI_LITE in FakeAI.calls[0][0]     # the slow one is left alone
 
 
 def test_all_models_resting_still_answers(api):
