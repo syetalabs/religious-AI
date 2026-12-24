@@ -23,7 +23,7 @@ import limits
 import llm
 import main
 from buddhist_basics import find_cards
-from scripts import has_foreign_letters, repair
+from scripts import has_foreign_letters, is_damaged, repair, tidy
 
 WAV = llm._pcm_to_wav(b"\0\0" * 1600)
 CHUNK = {"text": "Monks, all conditioned things are impermanent. " * 60, "book": "Samyutta Nikaya",
@@ -159,6 +159,30 @@ def test_letters_from_other_scripts_are_repaired():
     assert has_foreign_letters("ඉන්නේ \u0686\u0637ورද?") and not has_foreign_letters("ඉන්නේ කොහොමද? “ඔව්” Nibbāna")
 
 
+def test_answer_markup_is_tidied():
+    assert tidy("<b>රූප</b> යනු කයයි 【1】【2†x】.<br>") == "**රූප** යනු කයයි [1][2]."
+
+
+def test_only_impossible_words_count_as_damaged():
+    assert is_damaged("දුක්ඛI", "si") and is_damaged("Sංඝයා", "si") and is_damaged("කු\uc0b6ල", "si")
+    assert not is_damaged("Facebookහි", "si") and not is_damaged("ක්‍රෝධය", "si") and not is_damaged("[1]", "si")
+
+
+@pytest.mark.parametrize("reply, expected", [("කුසල", "**කුසල** [1] කරන්න."), ("I cannot help", "**කුල** [1] කරන්න.")])
+def test_damaged_words_are_mended_across_pieces(monkeypatch, reply, expected):
+    asked = []
+    monkeypatch.setattr(companion, "complete_text", lambda system, prompt: asked.append(prompt) or reply)
+    parts = list(companion._clean_words(["**කු", "\uc0b6ල** [", "1] කර", "න්න.", ["x"]], "si"))
+    assert "".join(parts[:-1]) == expected and parts[-1] == ["x"]
+    assert len(asked) == 1 and asked[0].endswith("Damaged word: කු\uc0b6ල")
+
+
+def test_slow_mending_does_not_hold_up_the_answer(monkeypatch):
+    monkeypatch.setattr(companion, "MEND_SECONDS", 0.05)
+    monkeypatch.setattr(companion, "complete_text", lambda *a: time.sleep(0.5) or "කුසල")
+    assert "".join(companion._clean_words(["කු\uc0b6ල ද"], "si")) == "කුල ද"
+
+
 def test_falls_back_to_groq(api):
     FakeAI.fail = {"gemini"}
     events, text = ask(api, "What is Nibbana?", "en")
@@ -195,6 +219,21 @@ def test_moderation(message, reason):
     ("What are the four noble truths?", "The Four Noble Truths"), ("චතුරාර්ය සත්‍යය කියන්නේ මොනවාද?", "The Four Noble Truths"),
     ("explain the noble eightfold path", "The Noble Eightfold Path"), ("What is karma?", "Kamma and its results"),
     ("මගේ අම්මා මිය ගියා", "Grief and death"), ("How do I control my anger?", "Overcoming anger"),
+    ("හැම දුකකටම හේතුව පෙර කළ කර්මයද?", "Kamma and its results"), ("ආත්මයක් නැත්නම් නැවත උපදින්නේ කවුද?", "Rebirth without a self"),
+    ("අනාත්මය කියන්නේ ආත්මයක් නැහැ කියන එකද?", "The three marks of existence"), ("දස පාරමිතා මොනවාද?", "The ten perfections"),
+    ("මල් පූජා කරන්නේ ඇයි?", "Offering flowers and honouring the Bodhi tree"), ("පිරිත් දේශනා කරන්නේ ඇයි?", "Paritta chanting"),
+    ("බෝධි පූජාවක් කරන්නේ ඇයි?", "Offering flowers and honouring the Bodhi tree"),
+    ("මියගිය අයට පින් අනුමෝදන් කරන්නේ කොහොමද?", "Sharing merit with the departed"), ("මතක බණ සහ මතක දානය දෙන්නේ ඇයි?", "Sharing merit with the departed"),
+    ("සමථ සහ විදර්ශනා භාවනාව අතර වෙනස මොකක්ද?", "Serenity and insight meditation"),
+    ("භාවනා කරද්දී නිදිමත එනවා. මොකද කරන්නේ?", "The five hindrances"), ("මට ඉක්මනට තරහ යනවා. මොකද කරන්නේ?", "Overcoming anger"),
+    ("අඹු සැමි යුතුකම් මොනවාද?", "Duties in family, friendship and work"), ("දරුවන් හොඳින් හදා ගන්නේ කොහොමද?", "Duties in family, friendship and work"),
+    ("මස් මාළු කෑම පවක්ද?", "Eating meat and fish"), ("ගබ්සා කිරීම ගැන බුදු දහම කියන්නේ මොකක්ද?", "Abortion"),
+    ("දෙවියන්ට පුද පූජා කිරීම බුදු දහමට එකඟද?", "Gods and offerings to them"),
+    ("කේන්දර සහ නැකත් ගැන බුදු දහම කියන්නේ මොකක්ද?", "Astrology and lucky times"),
+    ("බුදුරජාණන් වහන්සේගේ ජීවිතය ගැන කියන්න.", "The life of the Buddha"),
+    ("මිහිඳු මහරහතන් වහන්සේ ලංකාවට වැඩියේ කවදාද?", "Buddhism reaches Sri Lanka"), ("මෛත්‍රී භාවනාව කරන්නේ කොහොමද?", "Loving-kindness and the four divine abidings"), ("මදුරුවන් මැරීම පවක්ද?", "The Five Precepts"),
+    ("මත්පැන් ටිකක් බිව්වොත් සිල් බිඳෙනවාද?", "The Five Precepts"), ("ණය බරින් මිදෙන්නේ කොහොමද?", "Wealth and well-being for lay people"),
+    ("කාන්තාවන්ට නිවන් අවබෝධ කළ හැකිද?", "Women and awakening"),
     ("How do I meditate?", "Mindfulness of breathing and the four foundations of mindfulness"),
 ])
 def test_core_teaching_cards(message, title):
