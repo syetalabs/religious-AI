@@ -10,6 +10,7 @@ import base64
 import io
 import json
 import os
+import time
 import wave
 from xml.sax.saxutils import escape
 
@@ -19,6 +20,7 @@ from rag_answer import GROQ_API_KEY, GROQ_URL, MODEL_DEFAULT, MODEL_TRANSLATE, L
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL   = os.environ.get("GEMINI_MODEL")      or "gemini-3.8-flash"
+GEMINI_BACKUP  = os.environ.get("GEMINI_MODEL_BACKUP") or "gemini-3.6-flash"
 GEMINI_LITE    = os.environ.get("GEMINI_MODEL_LITE") or "gemini-3.5-flash-lite"
 GEMINI_TTS     = os.environ.get("GEMINI_MODEL_TTS")  or "gemini-3.8-flash-lite-tts"
 GEMINI_VOICE   = os.environ.get("GEMINI_VOICE")      or "Sulafat"
@@ -33,6 +35,12 @@ AZURE_VOICES = {
     "ta": ("ta-LK", os.environ.get("AZURE_VOICE_TA") or "ta-LK-SaranyaNeural"),
     "en": ("en-US", os.environ.get("AZURE_VOICE_EN") or "en-US-JennyNeural"),
 }
+
+# A busy Gemini model can hang or refuse for minutes. Give up on it quickly, and
+# leave it alone for a while so that only one visitor has to wait.
+SILENCE_LIMIT = 9
+REST_SECONDS  = 300
+_resting_until: dict[str, float] = {}
 
 LANGUAGE_NAMES = {"en": "English", "si": "Sinhala", "ta": "Tamil"}
 
@@ -67,13 +75,13 @@ def _stream_gemini(model: str, system: str, messages: list[dict], max_tokens: in
             for m in messages
         ],
         "generationConfig": {
-            "temperature":     0.4,
+            "temperature":     0.2,
             "maxOutputTokens": max_tokens,
             "thinkingConfig":  {"thinkingLevel": "low"},
         },
     }
     url = f"{GEMINI_BASE}/models/{model}:streamGenerateContent?alt=sse"
-    with requests.post(url, headers=_gemini_headers(), json=body, stream=True, timeout=(10, 60)) as resp:
+    with requests.post(url, headers=_gemini_headers(), json=body, stream=True, timeout=(5, SILENCE_LIMIT)) as resp:
         if not resp.ok:
             _log_failure(f"Gemini {model}", resp)
             raise LLMError("gemini")
@@ -116,21 +124,26 @@ def stream_text(system: str, messages: list[dict], language: str, max_tokens: in
     """
     attempts = []
     if GEMINI_API_KEY:
-        attempts += [(_stream_gemini, GEMINI_MODEL), (_stream_gemini, GEMINI_LITE)]
+        attempts += [(_stream_gemini, m) for m in (GEMINI_MODEL, GEMINI_BACKUP, GEMINI_LITE)]
     groq = [MODEL_DEFAULT, MODEL_TRANSLATE]
     attempts += [(_stream_groq, m) for m in (groq if language == "en" else reversed(groq))]
 
+    # Resting models go last instead of being dropped, in case all the others fail
+    attempts.sort(key=lambda a: _resting_until.get(a[1], 0) > time.time())
     for stream, model in attempts:
-        started = False
+        started, t0 = False, time.time()
         try:
             for piece in stream(model, system, messages, max_tokens):
-                started = started or bool(piece)
+                if piece and not started:
+                    started = True
+                    print(f"  [llm] {model} started after {time.time() - t0:.1f}s")
                 yield piece
             if started:
                 return
             print(f"  [llm] {model} returned nothing")
         except (LLMError, requests.RequestException, ValueError) as exc:
             print(f"  [llm] {model} failed: {exc}")
+            _resting_until[model] = time.time() + REST_SECONDS
             if started:
                 # Another model cannot continue this one's half-written answer
                 raise LLMError("interrupted") from exc

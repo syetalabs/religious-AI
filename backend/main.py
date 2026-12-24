@@ -1,9 +1,13 @@
 import json
 import os
+import sys
 
 # hf-xet buffers large downloads in RAM, which overruns Render's 512 MB limit.
 # Must be set before huggingface_hub is imported.
 os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+
+# Otherwise Render shows log lines minutes late
+sys.stdout.reconfigure(line_buffering=True)
 
 import time
 import threading
