@@ -164,6 +164,7 @@ _LANGUAGE_RULES = {
         "Write every word in Sinhala letters, Pali words too. Never use a letter from Hindi, Kannada, Tamil, Arabic or any other script. "
         "Speak to the person as ඔබ, as an equal: never call them දරුවා, පුතා or දුව. "
         "Use the established terms: චතුරාර්ය සත්‍යය, ආර්ය අෂ්ටාංගික මාර්ගය, පංච ශීලය, කර්මය, නිවන, අනිත්‍ය, දුක්ඛ, අනාත්ම, මෛත්‍රිය, කරුණාව, සතිය, භාවනාව. "
+        "For calming the mind write සිත සන්සුන් කර ගැනීම. "
         "Refer to the Buddha as බුදුරජාණන් වහන්සේ, with වදාළ සේක for his speech, and to monks as ස්වාමීන් වහන්සේ or හාමුදුරුවෝ."
     ),
     "ta": (
@@ -198,22 +199,30 @@ def _trim_history(history: list[dict]) -> list[dict]:
     return kept
 
 
+# How a finished answer can end: punctuation, a closing mark or an emoji, not a bare word
+_ENDS_OPEN_RE = re.compile(r"[\w\u0b80-\u0dff\u200c\u200d,;:]$")
+
+
 def _answer_pieces(system: str, messages: list[dict], language: str):
-    """Stream the answer, asking once for the rest if the model runs out of room."""
-    written = ""
-    for attempt in range(2):
+    """Stream the answer, asking for the rest when it stops halfway."""
+    written, asked = "", messages
+    for attempt in range(3):
         cut_off = False
-        for piece in stream_text(system, messages, language):
+        for piece in stream_text(system, asked, language):
             if piece is None:
                 cut_off = True
             else:
                 written += piece
                 yield piece
-        if not cut_off:
+        # A model sometimes reports a normal finish in the middle of a sentence
+        unfinished = SUGGESTIONS_MARKER not in written and bool(_ENDS_OPEN_RE.search(written.rstrip()))
+        if SUGGESTIONS_MARKER in written or not (cut_off or unfinished):
             return
-        print(f"  [chat] answer reached the token limit (attempt {attempt + 1})")
-        messages = [*messages, {"role": "assistant", "content": written},
-                    {"role": "user", "content": "Continue from exactly where you stopped. Do not repeat anything."}]
+        print(f"  [chat] answer stopped halfway (attempt {attempt + 1})")
+        asked = [*messages, {"role": "assistant", "content": written},
+                 {"role": "user", "content": "Continue from exactly where you stopped. Do not repeat anything."}]
+    if unfinished:
+        raise LLMError("interrupted")
 
 
 def _split_suggestions(pieces):
@@ -241,11 +250,11 @@ def _split_suggestions(pieces):
 
 
 # The answer waits while a word is mended, so neither the time nor the number may grow
-MEND_SECONDS = 5
+MEND_SECONDS = 8
 MAX_MENDS    = 4
 _menders     = ThreadPoolExecutor(max_workers=4)
 
-_WORD_PROMPT = """One word of a {language} text about Buddhism was damaged: some of its letters come from another script.
+_WORD_PROMPT = """One word of a {language} text about Buddhism was damaged: it holds letters from another script or was left in another language.
 Work out the intended word from the text before it. Output only that word, correctly spelled in {language} letters, with nothing else."""
 
 
