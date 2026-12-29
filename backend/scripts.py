@@ -73,6 +73,7 @@ def strip_damage(word: str) -> str:
 
 def tidy(text: str) -> str:
     """Turn HTML and Groq's 【1】 markers into the markup the page understands."""
+    text = text.replace("\u202f", " ").replace("।", ".")
     text = re.sub(r"</?(?:b|strong)>", "**", text)
     text = re.sub(r"</?(?:i|em|u|p|br|ul|ol|li)\s*/?>", "", text)
     return re.sub(r"【(\d+)[^】]*】", r"[\1]", text)

@@ -23,6 +23,8 @@ from rag_answer import GROQ_API_KEY, GROQ_URL, MODEL_DEFAULT, MODEL_TRANSLATE, L
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL   = os.environ.get("GEMINI_MODEL")      or "gemini-3.8-flash"
 GEMINI_LITE    = os.environ.get("GEMINI_MODEL_LITE") or "gemini-3.5-flash-lite"
+# Each model has its own free quota and its own busy hours
+GEMINI_SPARES  = ["gemini-3.1-flash-lite", "gemini-3.6-flash"]
 GEMINI_TTS     = os.environ.get("GEMINI_MODEL_TTS")  or "gemini-3.8-flash-lite-tts"
 GEMINI_VOICE   = os.environ.get("GEMINI_VOICE")      or "Sulafat"
 GEMINI_BASE    = "https://generativelanguage.googleapis.com/v1beta"
@@ -41,7 +43,9 @@ AZURE_VOICES = {
 # next is started beside it and the first to speak wins. The loser is then tried
 # last for a while, so that few visitors have to wait.
 HEAD_START    = 3
-# Groq starts fastest but writes poor Sinhala, so it must not win just by being quick
+# Groq starts fastest, so it must not win just by being quick. It never answers in Sinhala or
+# Tamil while Gemini is set up: its Sinhala said that kamma is fate. "Try again" is better.
+SPARE_DELAY   = 10
 GROQ_DELAY    = 15
 SILENCE_LIMIT = 25
 REST_SECONDS  = 600
@@ -129,11 +133,12 @@ def stream_text(system: str, messages: list[dict], language: str, max_tokens: in
     """
     models = []
     if GEMINI_API_KEY:
-        models += [(_stream_gemini, m) for m in (GEMINI_MODEL, GEMINI_LITE)]
-    groq = [MODEL_DEFAULT, MODEL_TRANSLATE]
-    models += [(_stream_groq, m) for m in (groq if language == "en" else reversed(groq))]
+        models += [(_stream_gemini, m) for m in dict.fromkeys([GEMINI_MODEL, GEMINI_LITE, *GEMINI_SPARES])]
+    if language == "en" or not GEMINI_API_KEY:
+        groq = [MODEL_DEFAULT, MODEL_TRANSLATE]
+        models += [(_stream_groq, m) for m in (groq if language == "en" else reversed(groq))]
     # Resting models go after the others of their kind, not away: the others may fail too
-    models.sort(key=lambda m: (m[0] is _stream_groq, _resting_until.get(m[1], 0) > time.time()))
+    models.sort(key=lambda m: (m[0] is _stream_groq, _resting_until.get(m[1], 0) > time.time(), m[1] in GEMINI_SPARES))
 
     events: queue.Queue = queue.Queue()     # (model, kind, value)
     winner = None
@@ -162,6 +167,8 @@ def stream_text(system: str, messages: list[dict], language: str, max_tokens: in
                     patience = SILENCE_LIMIT + 10
                 elif waiting[0][0] is _stream_groq and GEMINI_API_KEY:
                     patience = max(0.1, t0 + GROQ_DELAY - time.time())
+                elif waiting[0][1] in GEMINI_SPARES:
+                    patience = max(0.1, t0 + SPARE_DELAY - time.time())
                 else:
                     patience = HEAD_START
                 model, kind, value = events.get(timeout=patience)

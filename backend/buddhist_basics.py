@@ -19,13 +19,14 @@ CARDS = [
                      "චතුරාර්ය", "ආර්ය සත්‍ය", "දුක්ඛ", "நான்கு உன்னத"],
         "facts": (
             "1. Dukkha (දුක්ඛ සත්‍යය): birth, ageing, illness, death, sorrow, being with what is disliked, being "
-            "apart from what is loved, not getting what one wants; in brief, the five aggregates of clinging. "
-            "To be fully understood.\n"
-            "2. Samudaya (සමුදය සත්‍යය): the origin of dukkha is craving (tanha): for sense pleasure, for existence, "
-            "for non-existence. To be abandoned.\n"
+            "apart from what is loved, not getting what one wants; in brief, the five aggregates of clinging (ඉපදීම, වයසට යාම, රෝග, මරණය, "
+            "අප්‍රිය අය හා එක්වීම, ප්‍රියයන්ගෙන් වෙන්වීම, කැමති දේ නොලැබීම). To be fully understood (පිරිසිඳ දත යුතුය).\n"
+            "2. Samudaya (සමුදය සත්‍යය): the origin of dukkha is craving, tanha (තණ්හාව): for sense pleasure (කාම තණ්හා), for existence "
+            "(භව තණ්හා), for non-existence (විභව තණ්හා). To be abandoned (දුරු කළ යුතුය).\n"
             "3. Nirodha (නිරෝධ සත්‍යය): the ending of dukkha is the complete fading and ending of that craving, "
-            "Nibbana. To be realised.\n"
-            "4. Magga (මාර්ග සත්‍යය): the path to the ending of dukkha is the Noble Eightfold Path. To be developed."
+            "Nibbana (තණ්හාව මුළුමනින්ම නැති වීම, එනම් නිවන). To be realised (සාක්ෂාත් කළ යුතුය).\n"
+            "4. Magga (මාර්ග සත්‍යය): the path to the ending of dukkha is the Noble Eightfold Path (ආර්ය අෂ්ටාංගික මාර්ගය). To be developed "
+            "(වැඩිය යුතුය)."
         ),
     },
     {
@@ -35,15 +36,16 @@ CARDS = [
                      "right livelihood", "right effort", "right intention",
                      "අෂ්ටාංගික", "අටඟි", "මධ්‍යම ප්‍රතිපදා", "எண்வகை"],
         "facts": (
-            "1. Right view (සම්මා දිට්ඨි): understanding the Four Noble Truths.\n"
-            "2. Right intention (සම්මා සංකප්ප): renunciation, non-ill-will, harmlessness.\n"
-            "3. Right speech (සම්මා වාචා): no lying, divisive speech, harsh speech or idle chatter.\n"
-            "4. Right action (සම්මා කම්මන්ත): no killing, stealing or sexual misconduct.\n"
-            "5. Right livelihood (සම්මා ආජීව): giving up wrong ways of earning a living.\n"
-            "6. Right effort (සම්මා වායාම): preventing and abandoning unwholesome states, arousing and keeping wholesome ones.\n"
-            "7. Right mindfulness (සම්මා සති): the four foundations of mindfulness.\n"
-            "8. Right concentration (සම්මා සමාධි): the four jhanas.\n"
-            "Grouped as wisdom (1-2), virtue (3-5) and concentration (6-8)."
+            "1. Right view (සම්මා දිට්ඨි): understanding the Four Noble Truths (චතුරාර්ය සත්‍යය අවබෝධ කිරීම).\n"
+            "2. Right intention (සම්මා සංකප්ප): renunciation, non-ill-will, harmlessness (අත්හැරීම, තරහ නැති බව, හිංසා නොකිරීම පිළිබඳ සිතුවිලි).\n"
+            "3. Right speech (සම්මා වාචා): no lying, divisive speech, harsh speech or idle chatter (බොරු, කේළාම්, පරුෂ වචන සහ හිස් වචන නොකීම).\n"
+            "4. Right action (සම්මා කම්මන්ත): no killing, stealing or sexual misconduct (සතුන් නොමැරීම, සොරකම් නොකිරීම, කාමයේ වරදවා නොහැසිරීම).\n"
+            "5. Right livelihood (සම්මා ආජීව): giving up wrong ways of earning a living (වැරදි රැකියාවලින් වැළකී යහපත් ලෙස ජීවත් වීම).\n"
+            "6. Right effort (සම්මා වායාම): preventing and abandoning unwholesome states, arousing and keeping wholesome ones (අකුසල් වැළැක්වීමට "
+            "සහ දුරු කිරීමට, කුසල් ඉපදවීමට සහ රැකීමට වීර්ය කිරීම).\n"
+            "7. Right mindfulness (සම්මා සති): the four foundations of mindfulness (සතර සතිපට්ඨානය වැඩීම).\n"
+            "8. Right concentration (සම්මා සමාධි): the four jhanas (සතර ධ්‍යාන).\n"
+            "Grouped as wisdom (ප්‍රඥා, 1-2), virtue (සීල, 3-5) and concentration (සමාධි, 6-8)."
         ),
     },
     {
@@ -126,9 +128,11 @@ CARDS = [
         "ref": "Saleyyaka Sutta, MN 41", "sc": "mn41",
         "keywords": ["ten wholesome", "ten unwholesome", "ten good", "kusala", "akusala", "දස කුසල", "දස අකුසල", "කුසල"],
         "facts": (
-            "By body: 1. not killing, 2. not stealing, 3. no sexual misconduct. By speech: 4. not lying, 5. not speaking "
-            "divisively, 6. not speaking harshly, 7. no idle chatter. By mind: 8. non-covetousness, 9. non-ill-will, "
-            "10. right view. Their opposites are the ten unwholesome courses."
+            "By body (කයින්): 1. not killing (සතුන් මැරීමෙන් වැළකීම), 2. not stealing (සොරකමෙන් වැළකීම), 3. no sexual misconduct (කාමයේ වරදවා "
+            "හැසිරීමෙන් වැළකීම). By speech (වචනයෙන්): 4. not lying (බොරු කීමෙන් වැළකීම), 5. not speaking divisively (කේළාම් කීමෙන් වැළකීම), "
+            "6. not speaking harshly (පරුෂ වචනයෙන් වැළකීම), 7. no idle chatter (හිස් වචනයෙන් වැළකීම). By mind (සිතින්): 8. non-covetousness "
+            "(අන් අයගේ දේට ලෝභ නොකිරීම), 9. non-ill-will (තරහ නැති බව), 10. right view (සම්මා දිට්ඨිය). Their opposites are the ten "
+            "unwholesome courses (දස අකුසල්)."
         ),
     },
     {
@@ -136,9 +140,10 @@ CARDS = [
         "ref": "Paticcasamuppada Vibhanga Sutta, SN 12.2", "sc": "sn12.2",
         "keywords": ["dependent origination", "dependent arising", "paticca", "twelve links", "පටිච්ච", "පටිච්චසමුප්පාද"],
         "facts": (
-            "Each arises with the one before as its condition: ignorance (අවිජ්ජා), volitional formations (සංඛාර), "
-            "consciousness (විඤ්ඤාණ), name-and-form (නාමරූප), six sense bases (සළායතන), contact (ඵස්ස), feeling (වේදනා), "
-            "craving (තණ්හා), clinging (උපාදාන), becoming (භව), birth (ජාති), ageing and death (ජරාමරණ) with sorrow. "
+            "Each arises with the one before as its condition (එකක් හේතුවෙන් ඊළඟ එක හටගනී): ignorance (අවිජ්ජා, නොදැනීම), volitional formations "
+            "(සංඛාර, චේතනා), consciousness (විඤ්ඤාණ, දැනගැනීම), name-and-form (නාමරූප, සිත සහ කය), six sense bases (සළායතන, ඉන්ද්‍රිය හය), "
+            "contact (ඵස්ස, ස්පර්ශය), feeling (වේදනා, විඳීම), craving (තණ්හා, ආශාව), clinging (උපාදාන, තදින් අල්ලා ගැනීම), becoming (භව, පැවැත්ම), "
+            "birth (ජාති, ඉපදීම), ageing and death (ජරාමරණ) with sorrow. "
             "With the complete ending of ignorance the whole chain ends."
         ),
     },
@@ -195,9 +200,9 @@ CARDS = [
         "ref": "Bojjhanga Samyutta, SN 46", "sc": "sn46.14",
         "keywords": ["factors of awakening", "factors of enlightenment", "bojjhanga", "බොජ්ඣංග"],
         "facts": (
-            "Mindfulness (සති), investigation of dhammas (ධම්මවිචය), energy (විරිය), joy (පීති), tranquillity (පස්සද්ධි), "
-            "concentration (සමාධි), equanimity (උපේක්ඛා). The suttas tell of the sick recovering on hearing them, which is "
-            "why Bojjhanga is chanted as paritta."
+            "Mindfulness (සති, සිහිය), investigation of dhammas (ධම්මවිචය, ධර්මය නුවණින් විමසීම), energy (විරිය, වීර්යය), joy (පීති, ප්‍රීතිය), "
+            "tranquillity (පස්සද්ධි, කය සහ සිත සංසිඳීම), concentration (සමාධි, සිත එකඟ වීම), equanimity (උපේක්ඛා, මැදහත් බව). The suttas tell of "
+            "the sick recovering on hearing them, which is why Bojjhanga is chanted as paritta (පිරිත්)."
         ),
     },
     {
