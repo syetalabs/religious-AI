@@ -56,24 +56,30 @@ def has_foreign_letters(text: str) -> bool:
     return bool(_UNREPAIRABLE_RE.search(text))
 
 
-# One Latin letter stuck to a Sinhala or Tamil one, as in "දුක්ඛI". Longer runs can be real, as in "Facebookහි"
+# Latin letters after a Sinhala or Tamil one ("දුක්ඛI", "ලෙසTraditional"), or a single one before
+# ("Sංඝයා"). A longer word before can be real, as in "Facebookහි"
 _LOCAL = "[\u0b80-\u0bff\u0d80-\u0dff]"
-_STRAY_LATIN_RE = re.compile(rf"(?<![A-Za-z])[A-Za-z](?={_LOCAL})|(?<={_LOCAL})[A-Za-z](?![A-Za-z])")
+_STRAY_LATIN_RE = re.compile(rf"(?<![A-Za-z])[A-Za-z](?={_LOCAL})|(?<={_LOCAL})[A-Za-z]+")
+# A lowercase word standing alone, as in "blindly": names and references start with a capital
+_STRAY_WORD_RE = re.compile(r"^(\W*)[a-z\u00df-\u00ff]{3,}(\W*)$")
 _LOCAL_RE = re.compile(_LOCAL)
 
 
 def is_damaged(word: str, language: str) -> bool:
     """A word that holds letters which cannot belong in it and that repair() cannot map."""
-    return language in ("si", "ta") and (has_foreign_letters(word) or bool(_STRAY_LATIN_RE.search(word)))
+    return language in ("si", "ta") and (has_foreign_letters(word) or bool(_STRAY_LATIN_RE.search(word))
+                                       or bool(_STRAY_WORD_RE.match(word)))
 
 
 def strip_damage(word: str) -> str:
-    return _STRAY_LATIN_RE.sub("", _UNREPAIRABLE_RE.sub("", word))
+    return _STRAY_WORD_RE.sub(r"\1\2", _STRAY_LATIN_RE.sub("", _UNREPAIRABLE_RE.sub("", word)))
 
 
 def tidy(text: str) -> str:
     """Turn HTML and Groq's 【1】 markers into the markup the page understands."""
     text = text.replace("\u202f", " ").replace("।", ".")
+    # Gemini Lite's slip for "calm the mind"; as written it reads as "without goodwill"
+    text = text.replace("සිත අමෛති ක", "සිත සන්සුන් ක")
     text = re.sub(r"</?(?:b|strong)>", "**", text)
     text = re.sub(r"</?(?:i|em|u|p|br|ul|ol|li)\s*/?>", "", text)
     return re.sub(r"【(\d+)[^】]*】", r"[\1]", text)

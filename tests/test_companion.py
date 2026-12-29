@@ -118,6 +118,25 @@ def test_cut_off_answer_is_continued(api):
     assert text.startswith("නිවන යනු [1]තණ්හාව නැති කිරීමයි")
 
 
+def test_answer_that_stops_mid_sentence_is_continued(monkeypatch):
+    runs = [["දානයක් දීමෙන් අප"], [" සතුටු වෙමු.\n===NEXT===\nක?"]]
+    monkeypatch.setattr(companion, "stream_text", lambda *a: iter(runs.pop(0)))
+    assert "".join(companion._answer_pieces("", [], "si")).startswith("දානයක් දීමෙන් අප සතුටු වෙමු.")
+    assert not runs
+
+
+def test_answer_that_never_finishes_is_reported(monkeypatch):
+    monkeypatch.setattr(companion, "stream_text", lambda *a: iter(["නොනිමි "]))
+    with pytest.raises(llm.LLMError, match="interrupted"):
+        list(companion._answer_pieces("", [], "si"))
+
+
+def test_complete_answer_without_suggestions_is_not_continued(monkeypatch):
+    runs = [["නිවන උතුම්ය [1]."]]
+    monkeypatch.setattr(companion, "stream_text", lambda *a: iter(runs.pop(0)))
+    assert "".join(companion._answer_pieces("", [], "si")) == "නිවන උතුම්ය [1]."
+
+
 def test_groq_does_not_overtake_slow_gemini(api, monkeypatch):
     monkeypatch.setattr(llm, "HEAD_START", 0.1)
     FakeAI.hang = "gemini"
@@ -165,6 +184,8 @@ def test_answer_markup_is_tidied():
 
 def test_only_impossible_words_count_as_damaged():
     assert is_damaged("දුක්ඛI", "si") and is_damaged("Sංඝයා", "si") and is_damaged("කු\uc0b6ල", "si")
+    assert is_damaged("ලෙසTraditional", "si") and is_damaged("blindly,", "si") and is_damaged("m\u00ecnh", "si")
+    assert not is_damaged("Mahavamsa", "si") and not is_damaged("(sn56.11)", "si") and not is_damaged("blindly", "en")
     assert not is_damaged("Facebookහි", "si") and not is_damaged("ක්‍රෝධය", "si") and not is_damaged("[1]", "si")
 
 

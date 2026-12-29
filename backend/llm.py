@@ -101,7 +101,9 @@ def _stream_gemini(model: str, system: str, messages: list[dict], max_tokens: in
                 for part in (candidate.get("content") or {}).get("parts", []):
                     if part.get("text") and not part.get("thought"):
                         yield part["text"]
-        if finish == "MAX_TOKENS":
+        if finish != "STOP":
+            # MAX_TOKENS, but also RECITATION, OTHER or a stream that just ended
+            print(f"  [llm] {model} finished with {finish or 'no reason'}")
             yield None
 
 
@@ -128,7 +130,7 @@ def _stream_groq(model: str, system: str, messages: list[dict], max_tokens: int)
 
 def stream_text(system: str, messages: list[dict], language: str, max_tokens: int = 8192):
     """
-    Yield the answer in pieces. A final None means it was cut off at max_tokens.
+    Yield the answer in pieces. A final None means it was cut off.
     All pieces come from one model: the first that starts to answer.
     """
     models = []
@@ -212,7 +214,7 @@ def stream_text(system: str, messages: list[dict], language: str, max_tokens: in
 
 def complete_text(system: str, prompt: str) -> str:
     """Short, quick completion used to turn a message into a search query."""
-    attempts = [(_stream_gemini, GEMINI_LITE)] if GEMINI_API_KEY else []
+    attempts = [(_stream_gemini, m) for m in (GEMINI_LITE, GEMINI_SPARES[0])] if GEMINI_API_KEY else []
     attempts.append((_stream_groq, MODEL_DEFAULT))
     for stream, model in attempts:
         try:

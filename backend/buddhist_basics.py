@@ -73,7 +73,10 @@ CARDS = [
         "facts": (
             "On the uposatha (Poya) day lay followers may keep eight precepts for a day and a night: refrain from killing; "
             "taking what is not given; all sexual activity; lying; intoxicants; eating after midday; dancing, singing, "
-            "music, shows, garlands, scent and cosmetics; and high or luxurious beds. "
+            "music, shows, garlands, scent and cosmetics; and high or luxurious beds (1. සතුන් මැරීම, 2. සොරකම, 3. අබ්‍රහ්මචරියාව, 4. බොරු "
+            "කීම, 5. මත්පැන් මත්ද්‍රව්‍ය, 6. දහවල් කාලයෙන් පසු ආහාර ගැනීම, 7. නැටුම් ගැයුම් වැයුම් සහ මල් සුවඳ විලවුන් පැළඳීම, 8. උස් වූ සහ "
+            "සුඛෝපභෝගී ආසන, යන මේවායින් වැළකීම). In Sri Lanka one usually takes them from a monk at the temple in the morning, or recites "
+            "them at home before a Buddha image. "
             "They reflect that arahants live this way all their lives, and that they follow them for that day."
         ),
     },
@@ -192,7 +195,8 @@ CARDS = [
             "4. Uddhacca-kukkucca (උද්ධච්ච කුක්කුච්ච): restlessness and remorse (සිතේ නොසන්සුන්කම සහ කළ නොකළ දේ ගැන පසුතැවීම).\n"
             "5. Vicikiccha (විචිකිච්ඡා): doubt (සැකය).\n"
             "For drowsiness AN 7.61 suggests, among other things: change what you attend to, recall a teaching, rub the limbs, wash the "
-            "face and look around, attend to light, walk up and down, and if it stays, lie down mindfully and rest."
+            "face and look around, attend to light, walk up and down, and if it stays, lie down mindfully and rest (අරමුණ වෙනස් කිරීම, දහම් කරුණක් "
+            "සිහි කිරීම, අත් පා පිරිමැදීම, මුහුණ සේදීම, ආලෝකය සිහි කිරීම, සක්මන් කිරීම, නිදිමත නොයන්නේ නම් සිහියෙන් සැතපීම)."
         ),
     },
     {
@@ -211,7 +215,7 @@ CARDS = [
         "keywords": ["triple gem", "three refuges", "three jewels", "refuge", "become a buddhist", "become buddhist",
                      "තුන් සරණ", "තෙරුවන්", "තිසරණ", "ත්‍රිවිධ රත්නය"],
         "facts": (
-            "Buddha, Dhamma and Sangha. One becomes a lay follower by going for refuge to the Buddha, the Dhamma and the Sangha; "
+            "Buddha, Dhamma and Sangha (බුද්ධ, ධම්ම, සංඝ, එනම් තෙරුවන්). One becomes a lay follower by going for refuge to the Buddha, the Dhamma and the Sangha; "
             "virtue as a lay follower is keeping the five precepts."
         ),
     },
@@ -268,7 +272,7 @@ CARDS = [
                      "මරණ", "මිය ගිය", "මියගිය", "වියෝ", "මළ", "மரண"],
         "facts": (
             "Snp 3.8: life is short and uncertain; as ripe fruit may fall at any time, so the born are always at risk of "
-            "death. Weeping does not bring back the dead and harms the living; one draws out the arrow of sorrow. AN 5.57: "
+            "death. Weeping does not bring back the dead and harms the living; one draws out the arrow of sorrow (ශෝකය නමැති ඊතලය). AN 5.57: "
             "everyone should often reflect on ageing, illness, death, separation from all that is dear, and being heir to "
             "one's own actions. In Sri Lanka families give alms and transfer merit (පින් අනුමෝදන් කිරීම) to the departed; "
             "see also the Tirokudda Sutta (Khp 7)."
@@ -363,7 +367,7 @@ CARDS = [
             "important days. In AN 4.67, after a monk died of snakebite, the Buddha taught the monks to spread goodwill (මෛත්‍රිය) to the "
             "families of snakes, for their protection. The Ratana Sutta wishes well-being through the truth (සත්‍ය ක්‍රියාව) of the "
             "qualities of the Buddha, Dhamma and Sangha. Listening attentively calms the mind and strengthens confidence (සැදැහැව). "
-            "The Milindapanha says paritta does not help everyone: past kamma, defilements and lack of faith can obstruct it. It does not "
+            "The Milindapanha says paritta does not help everyone: past kamma, defilements and lack of faith can obstruct it (පෙර කර්මය, කෙලෙස් හෝ ශ්‍රද්ධාව නැතිකම එයට බාධා විය හැකිය). It does not "
             "replace medical care."
         ),
     },
@@ -485,7 +489,7 @@ CARDS = [
     {
         "title": "Women and awakening", "title_si": "කාන්තාවන් සහ නිවන",
         "ref": "Gotami Sutta, AN 8.51, Soma Sutta, SN 5.2, and Therigatha", "sc": "an8.51",
-        "keywords": ["women", "woman", "female", "nuns", "bhikkhuni", "කාන්තා", "ස්ත්‍රී", "ගැහැනු", "භික්ෂුණී", "මෙහෙණ"],
+        "keywords": ["women", "can women", "women attain", "woman", "female", "nuns", "bhikkhuni", "කාන්තා", "ස්ත්‍රී", "ගැහැනු", "භික්ෂුණී", "මෙහෙණ"],
         "facts": (
             "Yes, women can. AN 8.51: asked by Ananda, the Buddha says that women who go forth can realise stream-entry, once-return, "
             "non-return and arahantship (සෝවාන්, සකදාගාමී, අනාගාමී, අරහත් ඵල). SN 5.2: the nun Soma says that womanhood makes no difference when the mind is "
