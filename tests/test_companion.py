@@ -189,6 +189,21 @@ def test_falls_back_to_groq(api):
     assert text and events[-1]["type"] == "done"
 
 
+def test_groq_never_writes_sinhala_while_gemini_is_set_up(api, monkeypatch):
+    FakeAI.fail = {"gemini"}
+    assert ask(api, "නිවන කියන්නේ මොකක්ද?")[0][-1] == {"type": "error", "code": "busy"}
+    monkeypatch.setattr(llm, "GEMINI_API_KEY", "")
+    assert ask(api, "නිවන කියන්නේ මොකක්ද?")[1]
+
+
+def test_spare_gemini_models_are_tried(api):
+    FakeAI.fail = {llm.GEMINI_MODEL, llm.GEMINI_LITE}
+    assert ask(api, "නිවන කියන්නේ මොකක්ද?")[1]
+    FakeAI.calls.clear()
+    ask(api, "නිවන කියන්නේ මොකක්ද?")
+    assert llm.GEMINI_SPARES[0] in FakeAI.calls[-1][0]      # the failed ones rest, so nobody waits for them again
+
+
 def test_everything_down_gives_an_error_event(api):
     FakeAI.fail = {"gemini", "groq"}
     events, _ = ask(api, "What is Nibbana?", "en")
