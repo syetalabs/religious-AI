@@ -54,3 +54,29 @@ def repair(text: str, language: str) -> str:
 
 def has_foreign_letters(text: str) -> bool:
     return bool(_UNREPAIRABLE_RE.search(text))
+
+
+# One Latin letter stuck to a Sinhala or Tamil one, as in "දුක්ඛI". Longer runs can be real, as in "Facebookහි"
+_LOCAL = "[\u0b80-\u0bff\u0d80-\u0dff]"
+_STRAY_LATIN_RE = re.compile(rf"(?<![A-Za-z])[A-Za-z](?={_LOCAL})|(?<={_LOCAL})[A-Za-z](?![A-Za-z])")
+_LOCAL_RE = re.compile(_LOCAL)
+
+
+def is_damaged(word: str, language: str) -> bool:
+    """A word that holds letters which cannot belong in it and that repair() cannot map."""
+    return language in ("si", "ta") and (has_foreign_letters(word) or bool(_STRAY_LATIN_RE.search(word)))
+
+
+def strip_damage(word: str) -> str:
+    return _STRAY_LATIN_RE.sub("", _UNREPAIRABLE_RE.sub("", word))
+
+
+def tidy(text: str) -> str:
+    """Turn HTML and Groq's 【1】 markers into the markup the page understands."""
+    text = re.sub(r"</?(?:b|strong)>", "**", text)
+    text = re.sub(r"</?(?:i|em|u|p|br|ul|ol|li)\s*/?>", "", text)
+    return re.sub(r"【(\d+)[^】]*】", r"[\1]", text)
+
+
+def has_local_letters(text: str) -> bool:
+    return bool(_LOCAL_RE.search(text))
