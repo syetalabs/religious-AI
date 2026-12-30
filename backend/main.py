@@ -79,7 +79,6 @@ app = FastAPI(title="Multi-Religious Chatbot API", lifespan=lifespan)
 _frontend_url    = os.environ.get("FRONTEND_URL", "").strip().rstrip("/")
 _allowed_origins = [
     "https://wisdom.syetalabs.org",
-    "https://religious-ai.syetalabs.org",  # old address, still active
     "http://localhost:5173",
     "http://localhost:3000",
 ]
