@@ -77,8 +77,12 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Multi-Religious Chatbot API", lifespan=lifespan)
 
 _frontend_url    = os.environ.get("FRONTEND_URL", "").strip().rstrip("/")
-_allowed_origins = ["http://localhost:5173", "http://localhost:3000"]
-if _frontend_url:
+_allowed_origins = [
+    "https://wisdom.syetalabs.org",
+    "http://localhost:5173",
+    "http://localhost:3000",
+]
+if _frontend_url and _frontend_url not in _allowed_origins:
     _allowed_origins.append(_frontend_url)
 
 app.add_middleware(

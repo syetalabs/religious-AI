@@ -9,7 +9,7 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Sponsor](https://img.shields.io/badge/Sponsor-❤️-blue)](https://fund.syetalabs.org/en/explore/multi-religious-ai-platform)
 
-[**Live Demo**](https://religious-ai.syetalabs.org/) · [**Report a Bug**](https://github.com/syetalabs/religious-AI/issues/new?template=bug_report.md) · [**Request a Feature**](https://github.com/syetalabs/religious-AI/issues/new?template=feature_request.md)
+[**Live Demo**](https://wisdom.syetalabs.org/) · [**Report a Bug**](https://github.com/syetalabs/religious-AI/issues/new?template=bug_report.md) · [**Request a Feature**](https://github.com/syetalabs/religious-AI/issues/new?template=feature_request.md)
 
 ---
 
